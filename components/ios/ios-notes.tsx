@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import {
     AnimatePresence,
     motion,
@@ -17,11 +17,13 @@ import {
     CheckCircle2,
     Ellipsis,
 } from "lucide-react"
+import IOSMailButton from "@/components/ios/ios-mail-button"
 
 type Note = {
     id: string
     title: string
-    date: string
+    /** Short MM/DD/YYYY label. Omitted for the seeded note so it tracks today. */
+    date?: string
     month: string
     body: string
 }
@@ -30,110 +32,97 @@ const NOTES: Note[] = [
     {
         id: "portfolio",
         title: "Portfolio",
-        date: "01/06/2026",
         month: "Today",
         body: `Hi, I'm Mihir.
 
-I'm a Motion Designer, Video Editor and Frontend Developer.
-
-This website recreates macOS and iOS inside the browser using React, TypeScript and Framer Motion.
-
-Current Focus
-
-• Interactive Portfolio
-• Motion Graphics
-• Apple UI Recreation
-• React + TypeScript
-
-Software
-
-• Premiere Pro
-• After Effects
-• Photoshop
-• Illustrator
+I bring your ideas to life and carry forward your vision of what your BEST OF THE BEST video looks like.
+Work with me to to create the best content that we can output.
+You create the magic and I just happen to have the tools to amplify your story.
+Video editing is always the second step to perfection, First Step is you!
 
 Contact
 
-pingmihir@outlook.com`,
-    },
-
-    {
-        id: "adobe",
-        title: "Adobe Projects",
-        date: "29/06/2026",
-        month: "June",
-        body: `Premiere Pro
-
-After Effects
-
-Photoshop
-
-Illustrator
-
-Figma`,
-    },
-
-    {
-        id: "youtube",
-        title: "YouTube Ideas",
-        date: "17/06/2026",
-        month: "June",
-        body: `Celebrity Culture
-
-Freedom of Speech
-
-Attention Economy
-
-Editing Philosophy
-
-Artificial Intelligence`,
-    },
-
-    {
-        id: "motion",
-        title: "Motion Graphics",
-        date: "08/05/2026",
-        month: "May",
-        body: `Apple UI
-
-Liquid Glass
-
-HUD Design
-
-Animation Principles
-
-Documentary Graphics`,
-    },
-
-    {
-        id: "freelance",
-        title: "Freelance Checklist",
-        date: "26/04/2026",
-        month: "April",
-        body: `Portfolio
-
-Behance
-
-Resume
-
-Cold Emails
-
-Invoice Template`,
+Arrange a call: +91 9306375558
+Arrange a Zoom call to connect: pingmihir@outlook.com`,
     },
 ]
+
+const LINK_PATTERN = /([\w.+-]+@[\w-]+\.[\w.-]+|\+?\d[\d\s-]{7,}\d)/g
+
+/**
+ * Today's date, read after mount: the clock can't run during SSR without
+ * mismatching the client's, so the first paint is blank and settles right away.
+ */
+function useToday() {
+    const [today, setToday] = useState("")
+
+    useEffect(() => {
+        setToday(
+            new Date().toLocaleDateString("en-US", {
+                month: "2-digit",
+                day: "2-digit",
+                year: "numeric",
+            })
+        )
+    }, [])
+
+    return today
+}
+
+function renderLine(line: string, onOpenMail?: () => void) {
+    return line.split(LINK_PATTERN).map((part, index) => {
+        if (index % 2 === 0) {
+            return part
+        }
+
+        const isEmail = part.includes("@")
+
+        // Email opens the in-app Mail sheet rather than handing off to the OS.
+        if (isEmail) {
+            return (
+                <button
+                    key={index}
+                    type="button"
+                    onClick={(e) => {
+                        e.stopPropagation()
+                        onOpenMail?.()
+                    }}
+                    className="text-[#0A84FF] underline underline-offset-2"
+                >
+                    {part}
+                </button>
+            )
+        }
+
+        return (
+            <a
+                key={index}
+                href={`tel:${part.replace(/[^\d+]/g, "")}`}
+                className="text-[#0A84FF] underline underline-offset-2"
+            >
+                {part}
+            </a>
+        )
+    })
+}
 
 interface IOSNotesProps {
     isMobile?: boolean
     onBack?: () => void
+    /** Opens the in-app Mail sheet instead of a mailto redirect. */
+    onOpenMail?: () => void
 }
 
 export default function IOSNotes({
     isMobile = true,
     onBack,
+    onOpenMail,
 }: IOSNotesProps) {
-    const [selectedNote, setSelectedNote] = useState<Note | null>(null)
+    // Open straight into the portfolio note, not the one-note list.
+    const [selectedNote, setSelectedNote] = useState<Note | null>(NOTES[0])
 
     const [search, setSearch] = useState("")
+    const today = useToday()
     const scrollRef = useRef<HTMLDivElement>(null)
 
     const { scrollY } = useScroll({
@@ -230,7 +219,9 @@ duration-200
 
             </div>
 
-            <div className="absolute top-14 right-5 z-50">
+            <div className="absolute top-14 right-5 z-50 flex items-center gap-3">
+
+                <IOSMailButton onClick={onOpenMail} />
 
                 <button
                     className="
@@ -386,7 +377,7 @@ duration-200
                                                         >
 
                                                             <span className="shrink-0">
-                                                                {note.date}
+                                                                {note.date || today}
                                                             </span>
 
                                                             <span className="truncate">
@@ -478,7 +469,14 @@ duration-200
                 text-[17px]
               "
                             >
-                                {selectedNote.body}
+                                {selectedNote.body
+                                    .split("\n")
+                                    .map((line, index, lines) => (
+                                        <span key={index}>
+                                            {renderLine(line, onOpenMail)}
+                                            {index < lines.length - 1 ? "\n" : null}
+                                        </span>
+                                    ))}
                             </div>
 
                         </div>

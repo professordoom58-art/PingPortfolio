@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import ContactDialog from "@/components/contact-dialog"
 import Image from "next/image"
 import IOSStatusBar from "./ios-statusbar"
 import IOSDock from "./ios-dock"
@@ -18,6 +19,7 @@ import { IOSProfileWidget } from "./ios-profile-widget";
 
 export default function IOSHome() {
   const [activeApp, setActiveApp] = useState<string | null>(null)
+  const [showContact, setShowContact] = useState(false)
 
   const apps = [
     {
@@ -80,13 +82,13 @@ export default function IOSHome() {
 
         <IOSDock
           onSafariClick={() => setActiveApp("safari")}
-          onMailClick={() =>
-            window.location.href =
-            "mailto:pingmihir@outlook.com?subject=Portfolio Inquiry"
-          }
+          onMailClick={() => setShowContact(true)}
           onNotesClick={() => setActiveApp("notes")}
           onWordleClick={() => setActiveApp("wordle")}
         />
+
+        {/* Copyable contact dialog - shown after tapping Mail */}
+        <ContactDialog open={showContact} onClose={() => setShowContact(false)} />
         {activeApp === "premiere" && (
           <IOSApp
             layoutId="premiere"
@@ -99,6 +101,7 @@ export default function IOSHome() {
               isMobile
               hideAdobeHeader
               onBack={() => setActiveApp(null)}
+              onMail={() => setShowContact(true)}
             />
           </IOSApp>
         )}
@@ -110,7 +113,10 @@ export default function IOSHome() {
             showAppChrome={false}
             onBack={() => setActiveApp(null)}
           >
-            <IOSSafari onBack={() => setActiveApp(null)} />
+            <IOSSafari
+              onBack={() => setActiveApp(null)}
+              onMail={() => setShowContact(true)}
+            />
           </IOSApp>
         )}
 
@@ -126,6 +132,7 @@ export default function IOSHome() {
               isMobile
               hideAdobeHeader
               onBack={() => setActiveApp(null)}
+              onMail={() => setShowContact(true)}
             />
 
 
@@ -143,6 +150,7 @@ export default function IOSHome() {
               isMobile
               hideAdobeHeader
               onBack={() => setActiveApp(null)}
+              onMail={() => setShowContact(true)}
             />
           </IOSApp>
         )}
@@ -158,6 +166,7 @@ export default function IOSHome() {
               isMobile
               hideAdobeHeader
               onBack={() => setActiveApp(null)}
+              onMail={() => setShowContact(true)}
             />
           </IOSApp>
         )}
@@ -171,6 +180,7 @@ export default function IOSHome() {
             <IOSNotes
               isMobile
               onBack={() => setActiveApp(null)}
+              onOpenMail={() => setShowContact(true)}
             />
           </IOSApp>
         )}

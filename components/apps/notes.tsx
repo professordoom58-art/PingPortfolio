@@ -2,114 +2,57 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Search, Share, SquarePen, Trash2 } from "lucide-react"
+import type { AppWindow } from "@/types"
 
 interface NotesProps {
   isMobile?: boolean
+  /** Lets the note open the Mail app window instead of a mailto redirect. */
+  onOpenApp?: (app: AppWindow) => void
 }
 
 interface Note {
   id: number
   title: string
   content: string
-  date: string
-  stamp: string
+  /** Short MM/DD/YYYY label. Omitted for the seeded note so it tracks today. */
+  date?: string
+  /** Long label in the editor header. Omitted for the seeded note too. */
+  stamp?: string
+}
+
+/**
+ * Today's date, read after mount: the clock can't run during SSR without
+ * mismatching the client's, so the first paint is blank and settles right away.
+ */
+function useToday() {
+  const [today, setToday] = useState("")
+
+  useEffect(() => {
+    setToday(
+      new Date().toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric" }),
+    )
+  }, [])
+
+  return today
 }
 
 const initialNotes: Note[] = [
   {
     id: 1,
-    title: "About Me",
-    content: `# Mihir Suthar
-Video Editor, Motion Designer & Creative Developer
+    title: "Portfolio",
+    content: `Hi, I'm Mihir.
 
-## Creative Skills
-### Video Editing
-- Adobe Premiere Pro
-- Storytelling & Narrative Editing
-- Short-form Content Editing
-- Long-form Content Editing
-- Social Media Content
-- YouTube Video Production
-- Audio Synchronization
-- Color Correction
+I bring your ideas to life and carry forward your vision of what your BEST OF THE BEST video looks like.
+Work with me to to create the best content that we can output.
+You create the magic and I just happen to have the tools to amplify your story.
+Video editing is always the second step to perfection, First Step is you!
 
-### Motion Design
-- Adobe After Effects
-- Motion Graphics
-- Logo Animation
-- Kinetic Typography
-- Explainer Videos
-- Visual Effects
-- Transitions & Compositing
-- Animation Principles
+Contact
 
-### Design
-- Adobe Photoshop
-- Adobe Illustrator
-- Thumbnail Design
-- Brand Assets
-- Social Media Creatives
-- Marketing Visuals
-- UI Design Fundamentals
-- Visual Communication
-
-### Technical Skills
-- React & Next.js
-- TypeScript & JavaScript
-- Git & GitHub
-- AI-Assisted Workflows
-- Content Strategy
-- Creative Problem Solving
-- Workflow Optimization
-- Project Management
-
-## Experience
-Currently building expertise in video editing, motion design, and digital content creation. Focused on helping creators, brands, and businesses communicate ideas through engaging visuals, animation, and storytelling.
-
-## Contact
-Email: pingmihir@outlook.com
-Portfolio: Mihir Suthar | macOS Portfolio`,
-    date: "10:30 AM",
-    stamp: "October 29, 2026 at 10:30 AM",
-  },
-  {
-    id: 2,
-    title: "Goals & Vision",
-    content: `# Goals & Vision
-
-## Career Growth
-- Build a successful video editing and motion design business
-- Work with creators, startups, and established brands
-- Develop a strong personal brand and professional network
-- Create work that delivers measurable value for clients
-
-## Creative Development
-- Master advanced motion graphics and visual effects
-- Improve storytelling through editing and pacing
-- Develop high-converting commercial and advertising content
-- Learn cinematic editing techniques and workflows
-
-## Personal Projects
-- Build a portfolio of standout creative work
-- Launch content focused on design, creativity, and technology
-- Create original motion graphics templates and assets
-- Experiment with AI-powered creative tools and workflows
-
-## Long-Term Vision
-- Establish a creative studio serving global clients
-- Combine design, motion, and technology into unique experiences
-- Build systems that enable consistent creative output
-- Create projects that inspire, educate, and entertain
-
-## Work Philosophy
-- Prioritize quality over quantity
-- Focus on solving problems, not just completing tasks
-- Learn continuously through building and experimentation
-- Deliver work that clients are proud to share`,
-    date: "3:15 PM",
-    stamp: "October 28, 2026 at 3:15 PM",
+Arrange a call: +91 9306375558
+Arrange a Zoom call to connect: pingmihir@outlook.com`,
   },
 ]
 
@@ -122,8 +65,49 @@ const stripMarkdown = (text: string) =>
     .replace(/^-\s*/, "")
     .trim()
 
+/** Matches emails and phone numbers so they render as actionable links. */
+const LINK_PATTERN = /([\w.+-]+@[\w-]+\.[\w.-]+|\+?\d[\d\s-]{7,}\d)/g
+
+/**
+ * Renders a line, turning the email into a button that opens the Mail app
+ * window (not a mailto redirect) and phone numbers into tel: links.
+ */
+function renderLine(line: string, onOpenMail?: () => void) {
+  return line.split(LINK_PATTERN).map((part, index) => {
+    if (index % 2 === 0) return part
+
+    const isEmail = part.includes("@")
+
+    if (isEmail) {
+      return (
+        <button
+          key={index}
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            onOpenMail?.()
+          }}
+          className="cursor-pointer text-[#0A84FF] underline underline-offset-2 hover:text-[#4da3ff]"
+        >
+          {part}
+        </button>
+      )
+    }
+
+    return (
+      <a
+        key={index}
+        href={`tel:${part.replace(/[^\d+]/g, "")}`}
+        className="text-[#0A84FF] underline underline-offset-2"
+      >
+        {part}
+      </a>
+    )
+  })
+}
+
 /** Turns the note's lightweight Markdown into real Apple Notes typography. */
-function NoteBody({ content }: { content: string }) {
+function NoteBody({ content, onOpenMail }: { content: string; onOpenMail?: () => void }) {
   const lines = content.split("\n")
   const blocks: React.ReactNode[] = []
   let list: string[] = []
@@ -202,7 +186,7 @@ function NoteBody({ content }: { content: string }) {
     flushList()
     blocks.push(
       <p key={`p-${key++}`} className="mb-2 text-[13.5px] leading-relaxed text-white/75">
-        {line}
+        {renderLine(line, onOpenMail)}
       </p>,
     )
   })
@@ -212,11 +196,12 @@ function NoteBody({ content }: { content: string }) {
   return <>{blocks}</>
 }
 
-export default function Notes({}: NotesProps) {
+export default function Notes({ onOpenApp }: NotesProps) {
   const [notes, setNotes] = useState<Note[]>(initialNotes)
   const [selectedNoteId, setSelectedNoteId] = useState(1)
   const [isEditing, setIsEditing] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
+  const today = useToday()
 
   const selectedNote = notes.find((note) => note.id === selectedNoteId) ?? notes[0]
 
@@ -332,7 +317,7 @@ export default function Notes({}: NotesProps) {
                   <div
                     className={`mt-0.5 text-[10.5px] ${isSelected ? "text-white/80" : "text-white/40"}`}
                   >
-                    {note.date}
+                    {note.date || today}
                   </div>
                   <div
                     className={`mt-0.5 truncate text-[11px] ${
@@ -361,7 +346,7 @@ export default function Notes({}: NotesProps) {
               }}
             >
               <div className="mb-4 text-center text-[11px] font-medium text-white/40">
-                {selectedNote.stamp}
+                {selectedNote.stamp || today}
               </div>
 
               {isEditing ? (
@@ -377,7 +362,20 @@ export default function Notes({}: NotesProps) {
               ) : (
                 <div className="cursor-text">
                   {selectedNote.content.trim() ? (
-                    <NoteBody content={selectedNote.content} />
+                    <NoteBody
+                      content={selectedNote.content}
+                      onOpenMail={() =>
+                        onOpenApp?.({
+                          id: "mail",
+                          title: "Mail",
+                          component: "Mail",
+                          position: { x: 0, y: 0 },
+                          size: { width: 850, height: 600 },
+                          innerHeight:
+                            typeof window !== "undefined" ? window.innerHeight : 600,
+                        })
+                      }
+                    />
                   ) : (
                     <p className="text-[13.5px] text-white/30">Start typing…</p>
                   )}

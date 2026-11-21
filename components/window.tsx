@@ -7,8 +7,6 @@ import { X, Minus, Folder, ArrowRightIcon as ArrowsMaximize } from "lucide-react
 import type { AppWindow } from "@/types"
 import Notes from "@/components/apps/notes"
 import Terminal from "@/components/apps/terminal"
-import Mail from "@/components/apps/mail"
-import YouTube from "@/components/apps/youtube"
 import Spotify from "@/components/apps/spotify"
 import Weather from "@/components/apps/weather"
 import PremierePro from "@/components/apps/premierepro"
@@ -32,12 +30,11 @@ const componentMap: Record<
     onClose?: () => void
     onMinimize?: () => void
     onMaximize?: () => void
+    onOpenApp?: (app: AppWindow) => void
   }>
 > = {
   Notes,
   Terminal,
-  Mail,
-  YouTube,
   Spotify,
   Weather,
   PremierePro,
@@ -53,6 +50,8 @@ interface WindowProps {
   zIndex: number
   onClose: () => void
   onFocus: () => void
+  /** Lets an app launch another app window (e.g. Notes -> Mail). */
+  onOpenApp?: (app: AppWindow) => void
 }
 
 export default function Window({
@@ -61,6 +60,7 @@ export default function Window({
   zIndex,
   onClose,
   onFocus,
+  onOpenApp,
 }: WindowProps) {
   // Recompute geometry on mount so windows are centered in the *current*
   // viewport rather than trusting a position baked in by the caller.
@@ -310,6 +310,7 @@ export default function Window({
             onClose={onClose}
             onMinimize={handleMinimize}
             onMaximize={toggleMaximize}
+            onOpenApp={onOpenApp}
           />
         ) : (
           <div className="p-4 text-white">Content not available</div>

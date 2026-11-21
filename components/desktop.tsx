@@ -13,10 +13,14 @@ import ControlCenter from "@/components/control-center"
 import Spotlight from "@/components/spotlight"
 import AboutThisMac from "@/components/about-this-mac"
 import SiriAssistant from "@/components/siri-assistant"
+import ContactDialog from "@/components/contact-dialog"
 import IdleHintsOverlay, { ENABLE_IDLE_HINTS } from "@/components/idle-hints-overlay"
 import { MusicProvider } from "@/components/music-provider"
 import type { AppWindow } from "@/types"
 import { IOSProfileWidget } from "@/components/ios/ios-profile-widget";
+
+/** The portfolio owner's channel, opened in a new tab instead of a window. */
+const YOUTUBE_URL = "https://www.youtube.com/@Cactuxbeer"
 
 interface DesktopProps {
   onSleep: () => void
@@ -48,6 +52,7 @@ export default function Desktop({
   // Apple Intelligence opens with the desktop on first load; it can be
   // dismissed via click-outside, Escape, or the menu-bar orb.
   const [showSiri, setShowSiri] = useState(true)
+  const [showContact, setShowContact] = useState(false)
   const desktopRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -84,6 +89,26 @@ export default function Desktop({
   }
 
   const openApp = (app: AppWindow) => {
+    // Mail never opens a desktop window: the compact "Get in touch" dialog is
+    // the only Mail surface on macOS. The copyable address always works, even
+    // with no mail handler configured.
+    if (app.id === "mail") {
+      setShowContact(true)
+      if (showLaunchpad) {
+        setShowLaunchpad(false)
+      }
+      return
+    }
+
+    // YouTube is a link, not an app: hand off to a new tab straight away.
+    if (app.id === "youtube") {
+      window.open(YOUTUBE_URL, "_blank", "noopener,noreferrer")
+      if (showLaunchpad) {
+        setShowLaunchpad(false)
+      }
+      return
+    }
+
     // Check if app is already open
     const isOpen = openWindows.some((window) => window.id === app.id)
 
@@ -231,7 +256,7 @@ export default function Desktop({
 
         {/* Desktop Widget - stays in the background desktop layer, links stay clickable */}
         <div className="absolute left-1/2 top-10 z-10 -translate-x-1/2">
-          <IOSProfileWidget desktop />
+          <IOSProfileWidget desktop onOpenMail={() => setShowContact(true)} />
         </div>
 
         {/* Windows layer - above desktop widgets, below the dock and menu bar */}
@@ -244,6 +269,7 @@ export default function Desktop({
               zIndex={10 + index}
               onClose={() => closeWindow(window.id)}
               onFocus={() => setActiveWindow(window.id)}
+              onOpenApp={openApp}
             />
           ))}
         </div>
@@ -312,6 +338,9 @@ export default function Desktop({
             onLaunchApp={(app) => openAppById(app.id, app.title, app.component)}
           />
         )}
+
+        {/* Contact dialog - copyable email, works without a mail handler */}
+        <ContactDialog open={showContact} onClose={() => setShowContact(false)} />
       </div>
 
       {/* Brightness overlay */}

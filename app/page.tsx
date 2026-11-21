@@ -9,10 +9,16 @@ import IOSHome from "@/components/ios/ios-home"
 
 type SystemState = "booting" | "desktop" | "sleeping" | "shutdown" | "restarting"
 
+/** Boot screens are intentionally brief: 0.5s on mobile, 0.8s on the web/desktop build. */
+const MOBILE_BOOT_MS = 500
+const DESKTOP_BOOT_MS = 800
+
 export default function Home() {
   const [systemState, setSystemState] = useState<SystemState>("booting")
   const [screenBrightness, setScreenBrightness] = useState(90)
   const [isMobile, setIsMobile] = useState(false)
+
+  const bootDuration = isMobile ? MOBILE_BOOT_MS : DESKTOP_BOOT_MS
 
   // Boot sequence: the boot animation plays, then we go straight to the desktop.
   // There is no login/lock screen step anymore.
@@ -20,11 +26,11 @@ export default function Home() {
     if (systemState === "booting" || systemState === "restarting") {
       const timer = setTimeout(() => {
         setSystemState("desktop")
-      }, 3000)
+      }, bootDuration)
 
       return () => clearTimeout(timer)
     }
-  }, [systemState])
+  }, [systemState, bootDuration])
 
   // Load persisted screen brightness
   useEffect(() => {
@@ -76,7 +82,7 @@ export default function Home() {
     switch (systemState) {
       case "booting":
       case "restarting":
-        return <BootScreen />
+        return <BootScreen duration={bootDuration} />
 
       case "desktop":
         if (isMobile) {
@@ -100,7 +106,7 @@ export default function Home() {
         return <ShutdownScreen onBoot={handleBoot} />
 
       default:
-        return <BootScreen />
+        return <BootScreen duration={bootDuration} />
     }
   }
 

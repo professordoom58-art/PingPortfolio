@@ -11,10 +11,13 @@ import {
   Share2,
 } from "lucide-react"
 import IOSBackButton from "@/components/ios/ios-back-button"
+import IOSMailButton from "@/components/ios/ios-mail-button"
 
 interface SafariProps {
   isMobile?: boolean
   onBack?: () => void
+  /** Opens the iOS "Get in touch" contact sheet. */
+  onMail?: () => void
 }
 
 interface NewsArticle {
@@ -508,7 +511,7 @@ function ArticleReader({
   )
 }
 
-export default function Safari({ onBack }: SafariProps) {
+export default function Safari({ onBack, onMail }: SafariProps) {
   const [articles, setArticles] = useState<NewsArticle[]>([])
   const [selectedArticle, setSelectedArticle] = useState<NewsArticle | null>(null)
   const [query, setQuery] = useState("")
@@ -610,13 +613,9 @@ export default function Safari({ onBack }: SafariProps) {
       ].join(" ")}
     >
       {(onBack || selectedArticle) && (
-        <div className="fixed top-14 left-6 z-50">
+        <div className="fixed inset-x-6 top-14 z-50 flex items-center justify-between">
           <IOSBackButton onClick={handleBack} />
-        </div>
-      )}
-      {(onBack || selectedArticle) && (
-        <div className="fixed top-14 left-6 z-50">
-          <IOSBackButton onClick={handleBack} />
+          <IOSMailButton onClick={onMail} />
         </div>
       )}
 

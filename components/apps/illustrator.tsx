@@ -2,22 +2,27 @@
 
 import Image from "next/image"
 import { useState } from "react"
+import { openMailto } from "@/lib/mailto"
 import {
-  Cpu,
   Home,
   LayoutTemplate,
   Mail,
   Palette,
   PenTool,
-  Shapes,
   X,
 } from "lucide-react"
 import IOSBackButton from "@/components/ios/ios-back-button"
+import IOSMailButton from "@/components/ios/ios-mail-button"
+import type { AppWindow } from "@/types"
 
 interface IllustratorProps {
   isMobile?: boolean
   hideAdobeHeader?: boolean
   onBack?: () => void
+  /** Opens the iOS "Get in touch" contact sheet (mobile header only). */
+  onMail?: () => void
+  /** Lets Connect launch the desktop Mail app (the contact sheet) on macOS. */
+  onOpenApp?: (app: AppWindow) => void
 }
 
 const WORKSPACES = ["Essentials", "Typography", "Vector", "Export"] as const
@@ -29,12 +34,6 @@ const NAV_ITEMS = [
   { label: "Templates", icon: LayoutTemplate },
 ] as const
 
-const CATEGORY_CARDS = [
-  { label: "Thumbnails", icon: PenTool },
-  { label: "Infographics", icon: Palette },
-  { label: "Branding", icon: Shapes },
-] as const
-
 const SHOWCASE_ITEMS = [
   { image: "/thumb1.jpg", title: "Thumbnail Design" },
   { image: "/thumb2.jpg", title: "Infographic" },
@@ -43,19 +42,11 @@ const SHOWCASE_ITEMS = [
 ] as const
 
 const SERVICES = [
-  "YouTube Thumbnails",
-  "Infographics",
-  "Brand Assets",
-  "Vector Graphics",
-  "Typography",
-  "Identity Design",
-  "Media Graphics",
-  "Video Assets",
+  "Channel Logos",
+  "Custom Vector Assets",
+  "Brand Identity",
+  "Stream & UI Graphics",
 ] as const
-
-/** Spectrum dark surface used for every elevated panel. */
-const PANEL =
-  "bg-[#1f1f23] border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
 
 const MUTED = "text-zinc-400"
 
@@ -63,13 +54,32 @@ export default function Illustrator({
   isMobile = false,
   hideAdobeHeader = false,
   onBack,
+  onMail,
+  onOpenApp,
 }: IllustratorProps) {
   const [selectedImage, setSelectedImage] = useState<string | null>(null)
   const [activeNav, setActiveNav] = useState<string>("Home")
   const [activeWorkspace, setActiveWorkspace] = useState<string>("Essentials")
 
   const handleConnect = () => {
-    window.location.href = "mailto:pingmihir@outlook.com?subject=Illustrator Inquiry"
+    // iOS: surface the contact sheet. macOS: open the Mail app, which is that
+    // same sheet. Only fall back to a mailto handoff when neither is wired up.
+    if (onMail) {
+      onMail()
+      return
+    }
+    if (onOpenApp) {
+      onOpenApp({
+        id: "mail",
+        title: "Mail",
+        component: "Mail",
+        position: { x: 0, y: 0 },
+        size: { width: 850, height: 600 },
+        innerHeight: typeof window !== "undefined" ? window.innerHeight : 600,
+      })
+      return
+    }
+    openMailto()
   }
 
   return (
@@ -82,9 +92,12 @@ export default function Illustrator({
       {!hideAdobeHeader && (
         <div className="flex h-12 shrink-0 items-center gap-3 border-b border-white/10 bg-[#1f1f23]/90 px-4 backdrop-blur-md">
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#ff9a00]/40 bg-[#331b00] text-[11px] font-bold text-[#ff9a00]">
-              Ai
-            </span>
+            <img
+              src="/illustrator.png"
+              alt="Adobe Illustrator"
+              draggable={false}
+              className="w-8 h-8 object-contain rounded-lg select-none"
+            />
             <span className="truncate text-[13px] font-semibold tracking-tight">
               Adobe Illustrator
             </span>
@@ -147,15 +160,6 @@ export default function Illustrator({
                 )
               })}
             </nav>
-
-            <div className="mt-auto p-3">
-              <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-[11px]">
-                <p className="flex items-start gap-2 text-white/65">
-                  <Cpu className="mt-px h-3.5 w-3.5 shrink-0 text-[#fdba74]" />
-                  <span>GPU Performance: Metal • 300 PPI CMYK/RGB</span>
-                </p>
-              </div>
-            </div>
           </aside>
         )}
 
@@ -165,9 +169,10 @@ export default function Illustrator({
             isMobile ? "px-6 pt-28 pb-6" : "p-8"
           }`}
         >
-          {isMobile && onBack && (
-            <div className="fixed top-14 left-6 z-50">
-              <IOSBackButton onClick={onBack} />
+          {isMobile && (
+            <div className="fixed inset-x-6 top-14 z-50 flex items-center justify-between">
+              {onBack ? <IOSBackButton onClick={onBack} /> : <span className="w-14 h-14" />}
+              <IOSMailButton onClick={onMail} />
             </div>
           )}
 
@@ -185,52 +190,12 @@ export default function Illustrator({
               <h1 className={isMobile ? "text-2xl font-bold" : "text-3xl font-bold"}>
                 Illustrator
               </h1>
-              <p className={MUTED}>Vector Design • Branding • Illustration</p>
+              <p className={MUTED}>Thumbnails</p>
             </div>
-          </div>
-
-          {/* Specialty cards */}
-          <div
-            className={`mb-10 grid gap-4 ${
-              isMobile ? "grid-cols-1" : "max-w-3xl grid-cols-3"
-            }`}
-          >
-            {CATEGORY_CARDS.map(({ label, icon: Icon }) => (
-              <div
-                key={label}
-                className={`flex items-center gap-3.5 rounded-xl p-3 transition-all hover:-translate-y-0.5 hover:border-[#ff9a00]/50 hover:bg-[#242429] ${PANEL}`}
-              >
-                <span
-                  className={`flex shrink-0 items-center justify-center rounded-lg bg-[#ff9a00]/15 text-[#fdba74] ring-1 ring-inset ring-[#ff9a00]/25 ${
-                    isMobile ? "h-9 w-9" : "h-11 w-11"
-                  }`}
-                >
-                  <Icon size={isMobile ? 16 : 20} strokeWidth={2} />
-                </span>
-
-                <span className="min-w-0 flex-1">
-                  <span
-                    className={`block truncate font-semibold ${
-                      isMobile ? "text-[15px]" : "text-sm"
-                    }`}
-                  >
-                    {label}
-                  </span>
-                </span>
-              </div>
-            ))}
           </div>
 
           {/* Check Out */}
           <div>
-            <div className="mb-5 flex items-baseline justify-between gap-3">
-              <h2 className={`font-semibold ${isMobile ? "text-xl" : "text-2xl"}`}>
-                Check Out
-              </h2>
-              <span className={`truncate text-xs ${MUTED}`}>
-                Vector Showcase • Artboards
-              </span>
-            </div>
 
             <div className={isMobile ? "space-y-5" : "grid grid-cols-2 gap-5"}>
               {SHOWCASE_ITEMS.map((item) => (

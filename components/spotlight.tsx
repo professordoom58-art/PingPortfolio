@@ -19,6 +19,7 @@ import {
   Power,
 } from "lucide-react"
 import type { AppWindow as AppWindowType } from "@/types"
+import { buildMailtoUrl } from "@/lib/mailto"
 
 /* ------------------------------------------------------------------ */
 /* Data                                                                */
@@ -46,10 +47,10 @@ const spotlightFiles = [
 
 /** Real outbound links used elsewhere in the portfolio. */
 const spotlightDocs = [
-  { id: "doc-github", title: "GitHub Repository", subtitle: "github.com", href: "https://github.com/professordoom58-art/PingPortfolio", Icon: Github },
+  { id: "doc-github", title: "GitHub Repository", subtitle: "github.com", href: "https://github.com/pingmihirornot", Icon: Github },
   { id: "doc-youtube", title: "YouTube Channel", subtitle: "youtube.com", href: "https://www.youtube.com/@Cactuxbeer", Icon: Youtube },
   { id: "doc-instagram", title: "Instagram", subtitle: "instagram.com", href: "https://www.instagram.com/cactuxbeer/", Icon: Instagram },
-  { id: "doc-mail", title: "Send an Email", subtitle: "pingmihir@outlook.com", href: "mailto:pingmihir@outlook.com", Icon: Mail },
+  { id: "doc-mail", title: "Send an Email", subtitle: "pingmihir@outlook.com", href: buildMailtoUrl(), Icon: Mail },
 ]
 
 type Category = "apps" | "files" | "actions" | "docs"
@@ -195,9 +196,12 @@ export default function Spotlight({
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
+    // Default state (no query, no category) lists the apps, like macOS Spotlight.
     const pool = activeCategory
       ? byCategory[activeCategory]
-      : [...appResults, ...fileResults, ...actionResults, ...docResults]
+      : q
+        ? [...appResults, ...fileResults, ...actionResults, ...docResults]
+        : appResults
 
     if (!q) return pool
     return pool.filter(
@@ -206,9 +210,6 @@ export default function Spotlight({
     )
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, activeCategory, appResults, fileResults, actionResults, docResults])
-
-  // Results only appear once the user types or picks a category.
-  const showResults = query.trim() !== "" || activeCategory !== null
 
   useEffect(() => {
     inputRef.current?.focus()
@@ -298,9 +299,8 @@ export default function Spotlight({
         </div>
       </div>
 
-      {/* Results card */}
-      {showResults && (
-        <div className="w-full max-w-[620px] animate-in fade-in slide-in-from-top-2 overflow-hidden rounded-[26px] border border-white/15 bg-neutral-900/75 p-2 text-white shadow-[0_24px_60px_rgba(0,0,0,0.6)] backdrop-blur-3xl duration-150 [&::-webkit-scrollbar]:hidden">
+      {/* Results card — visible as soon as Spotlight opens */}
+      <div className="w-full max-w-[620px] animate-in fade-in slide-in-from-top-2 overflow-hidden rounded-[26px] border border-white/15 bg-neutral-900/75 p-2 text-white shadow-[0_24px_60px_rgba(0,0,0,0.6)] backdrop-blur-3xl duration-150 [&::-webkit-scrollbar]:hidden">
           {results.length === 0 ? (
             <p className="px-3.5 py-4 text-sm text-white/50">No results for “{query}”</p>
           ) : (
@@ -343,8 +343,7 @@ export default function Spotlight({
               })}
             </div>
           )}
-        </div>
-      )}
+      </div>
     </div>
   )
 }

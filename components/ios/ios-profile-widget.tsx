@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { buildMailtoUrl } from "@/lib/mailto";
 import {
   Instagram,
   Github,
@@ -17,7 +18,7 @@ const SOCIALS = [
   },
   {
     icon: Github,
-    href: "https://github.com/professordoom58-art/PingPortfolio",
+    href: "https://github.com/pingmihirornot",
     label: "GitHub",
   },
   {
@@ -27,17 +28,20 @@ const SOCIALS = [
   },
   {
     icon: Mail,
-    href: "mailto:pingmihir@outlook.com",
+    href: buildMailtoUrl(),
     label: "Mail",
   },
 ];
 
 interface IOSProfileWidgetProps {
   desktop?: boolean;
+  /** Desktop only: opens the "Get in touch" Mail modal instead of a mailto link. */
+  onOpenMail?: () => void;
 }
 
 export function IOSProfileWidget({
   desktop = false,
+  onOpenMail,
 }: IOSProfileWidgetProps) {
   return (
     <motion.div
@@ -161,15 +165,8 @@ ${desktop
     ${desktop ? "mt-3 gap-1.5" : "mt-4 gap-2"}
   `}
         >
-          {SOCIALS.map(({ icon: Icon, href, label }) => (
-            <motion.a
-              key={label}
-              href={href}
-              target={label === "Mail" ? undefined : "_blank"}
-              rel="noopener noreferrer"
-              whileTap={{ scale: 0.94 }}
-              whileHover={{ scale: 1.03 }}
-              className={`
+          {SOCIALS.map(({ icon: Icon, href, label }) => {
+            const socialClass = `
 flex
 items-center
 justify-center
@@ -183,15 +180,48 @@ ${desktop
                   ? "h-12 w-[72px]"
                   : "h-11 w-[60px]"
                 }
-`}
-            >
+`
+
+            const icon = (
               <Icon
                 size={desktop ? 24 : 18}
                 strokeWidth={1.8}
                 className="text-white/90"
               />
-            </motion.a>
-          ))}
+            )
+
+            // Mail opens the in-app contact modal (same as the Dock icon) on
+            // desktop; iOS keeps its mailto handoff.
+            if (label === "Mail" && onOpenMail) {
+              return (
+                <motion.button
+                  key={label}
+                  type="button"
+                  onClick={onOpenMail}
+                  aria-label="Contact via Mail"
+                  whileTap={{ scale: 0.94 }}
+                  whileHover={{ scale: 1.03 }}
+                  className={socialClass}
+                >
+                  {icon}
+                </motion.button>
+              )
+            }
+
+            return (
+              <motion.a
+                key={label}
+                href={href}
+                target={label === "Mail" ? undefined : "_blank"}
+                rel="noopener noreferrer"
+                whileTap={{ scale: 0.94 }}
+                whileHover={{ scale: 1.03 }}
+                className={socialClass}
+              >
+                {icon}
+              </motion.a>
+            )
+          })}
         </div>
       </div>
     </motion.div >
