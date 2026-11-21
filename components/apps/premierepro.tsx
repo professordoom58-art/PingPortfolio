@@ -65,6 +65,11 @@ const PREMIERE_VIDEOS: {
     format: "long",
   },
   {
+    title: "Why GTA VI took 13 years and costs $2 BILLION",
+    embed: "https://www.youtube.com/embed/rFEznf7PKvU?rel=0",
+    format: "long",
+  },
+  {
     title: "Motion Graphics B-Roll",
     embed: "https://www.youtube.com/embed/1yomAlmHQKg?rel=0",
     format: "long",
