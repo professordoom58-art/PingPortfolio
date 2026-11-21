@@ -2,10 +2,14 @@
 
 # dependencies
 /node_modules
+/.pnp
+.pnp.*
+yarn.lock.bak
 
 # next.js
 /.next/
 /out/
+next-env.d.ts.bak
 
 # production
 /build
@@ -15,6 +19,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+*.log
 
 # env files
 .env
@@ -22,12 +27,61 @@ yarn-error.log*
 .env.development.local
 .env.production.local
 .env.test.local
+.env*.local
 !.env.example
 
 # vercel
 .vercel
+/.netlify/
 
 # typescript
 *.tsbuildinfo
 
+# tests / coverage
+/coverage
+/.nyc_output
+
+# caches
+.turbo/
+.cache/
+.swc/
+.eslintcache
+*.tsbuildinfo.tmp
+
+# macOS
 .DS_Store
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
+.fseventsd
+Icon?
+
+# windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# linux
+*~
+.directory
+
+# editors / IDE
+.vscode/
+.idea/
+.fleet/
+*.swp
+*.swo
+
+# stray backups and patch leftovers (e.g. components/apps/illustrator.tsx.new)
+*.new
+*.bak
+*.orig
+*.rej
+*.tmp
+*.temp
+
+# python bytecode (scripts/*.py)
+__pycache__/
+*.pyc

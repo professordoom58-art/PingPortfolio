@@ -1,22 +1,9 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
-import {
-    AnimatePresence,
-    motion,
-    useScroll,
-    useTransform,
-} from "framer-motion"
+import { useEffect, useMemo, useState } from "react"
+import { AnimatePresence, motion } from "framer-motion"
 
-import {
-    ChevronLeft,
-    Search,
-    Share,
-    Paperclip,
-    PenLine,
-    CheckCircle2,
-    Ellipsis,
-} from "lucide-react"
+import { ChevronLeft, Ellipsis } from "lucide-react"
 import IOSMailButton from "@/components/ios/ios-mail-button"
 
 type Note = {
@@ -123,34 +110,16 @@ export default function IOSNotes({
 
     const [search, setSearch] = useState("")
     const today = useToday()
-    const scrollRef = useRef<HTMLDivElement>(null)
 
-    const { scrollY } = useScroll({
-        container: scrollRef,
-    })
-    const titleScale = useTransform(
-        scrollY,
-        [0, 90],
-        [1, 0.74]
-    )
-
-    const titleY = useTransform(
-        scrollY,
-        [0, 90],
-        [0, -55]
-    )
-
-    const titleOpacity = useTransform(
-        scrollY,
-        [0, 70],
-        [1, 0]
-    )
-
-    const navOpacity = useTransform(
-        scrollY,
-        [40, 90],
-        [0, 1]
-    )
+    // NOTE: scroll-linked header animations used to live here via
+    // useScroll({ container: scrollRef }). That threw "Container ref is defined
+    // but not hydrated" because the notes list (the only element carrying the
+    // ref) is not mounted on first render -- we open straight into
+    // NOTES[0], so the list is behind the `!selectedNote` branch.
+    // The derived transforms were also never rendered. If you re-add them, put
+    // them inside a component that owns its own ref and only mounts together
+    // with the scrollable element (see <NotesList> pattern), never in the
+    // parent that conditionally renders it.
     const filteredNotes = useMemo(() => {
         if (!search.trim()) return NOTES
 
@@ -271,7 +240,6 @@ duration-200
                 {!selectedNote ? (
 
                     <motion.div
-                        ref={scrollRef}
                         key="notes-list"
                         initial={{ x: -15, opacity: 0 }}
                         animate={{ x: 0, opacity: 1 }}
