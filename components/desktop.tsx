@@ -22,6 +22,10 @@ import { IOSProfileWidget } from "@/components/ios/ios-profile-widget";
 /** The portfolio owner's channel, opened in a new tab instead of a window. */
 const YOUTUBE_URL = "https://www.youtube.com/@Cactuxbeer"
 
+/** Delay before Premiere Pro opens on its own if the visitor hasn't opened anything. */
+const AUTO_OPEN_DELAY_MS = 5000
+let autoOpenedThisPageLoad = false
+
 interface DesktopProps {
   onSleep: () => void
   onShutdown: () => void
@@ -201,6 +205,45 @@ export default function Desktop({
       innerHeight: typeof window !== "undefined" ? window.innerHeight : 600,
     })
   }
+
+  // Auto-open Premiere Pro a few seconds after the desktop appears, but only
+  // if the visitor hasn't already opened something themselves.
+  const hasAutoOpenedRef = useRef(false)
+  const autoOpenTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  // Any window, Launchpad, or the Mail dialog counts as "the user took over":
+  // cancel the pending auto-open so it never hijacks their screen.
+  useEffect(() => {
+    if (openWindows.length > 0 || showLaunchpad || showContact) {
+      hasAutoOpenedRef.current = true
+      if (autoOpenTimerRef.current) {
+        clearTimeout(autoOpenTimerRef.current)
+        autoOpenTimerRef.current = null
+      }
+    }
+  }, [openWindows.length, showLaunchpad, showContact])
+
+  useEffect(() => {
+    // Module-level guard keeps it to once per page load, even if Desktop
+    // remounts after sleep/restart.
+    if (hasAutoOpenedRef.current || autoOpenedThisPageLoad) return
+
+    autoOpenTimerRef.current = setTimeout(() => {
+      autoOpenTimerRef.current = null
+      if (hasAutoOpenedRef.current || autoOpenedThisPageLoad) return
+      hasAutoOpenedRef.current = true
+      autoOpenedThisPageLoad = true
+      openAppById("premiere", "Premiere Pro", "PremierePro")
+    }, AUTO_OPEN_DELAY_MS)
+
+    return () => {
+      if (autoOpenTimerRef.current) {
+        clearTimeout(autoOpenTimerRef.current)
+        autoOpenTimerRef.current = null
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const handleDesktopClick = (e: React.MouseEvent) => {    // Only handle clicks directly on the desktop, not on children
     if (e.target === desktopRef.current) {
