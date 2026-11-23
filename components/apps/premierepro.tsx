@@ -60,6 +60,11 @@ const PREMIERE_VIDEOS: {
   reel?: { id: string; username: string }
 }[] = [
   {
+    title: "Motion Graphics B-Roll",
+    embed: "https://www.youtube.com/embed/DLnQ8GkaMhA?rel=0",
+    format: "long",
+  },
+  {
     title: "GTA 6 Compilation #1",
     embed: "https://www.youtube.com/embed/m7vVYCK8CEs?rel=0",
     format: "long",
@@ -67,11 +72,6 @@ const PREMIERE_VIDEOS: {
   {
     title: "Why GTA VI took 13 years and costs $2 BILLION",
     embed: "https://www.youtube.com/embed/rFEznf7PKvU?rel=0",
-    format: "long",
-  },
-  {
-    title: "Motion Graphics B-Roll",
-    embed: "https://www.youtube.com/embed/1yomAlmHQKg?rel=0",
     format: "long",
   },
   {
