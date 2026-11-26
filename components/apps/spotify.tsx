@@ -21,9 +21,15 @@ import {
   VolumeX,
 } from "lucide-react"
 import { useMusic } from "@/components/music-provider"
+import IOSBackButton from "@/components/ios/ios-back-button"
+import IOSMailButton from "@/components/ios/ios-mail-button"
 
 interface SpotifyProps {
   isMobile?: boolean
+  /** iOS only: back to the home screen. */
+  onBack?: () => void
+  /** iOS only: opens the "Get in touch" contact sheet. */
+  onMail?: () => void
 }
 
 /** Decorative portfolio playlists shown in the sidebar. */
@@ -31,7 +37,7 @@ const PLAYLISTS = ["🎬 Video Editing Bangers", "✨ Motion Design Lo-Fi", "�
 
 const GREEN = "#1db954"
 
-export default function Spotify({}: SpotifyProps) {
+export default function Spotify({ isMobile = false, onBack, onMail }: SpotifyProps) {
   const {
     playlist,
     currentTrack,
@@ -80,6 +86,7 @@ export default function Spotify({}: SpotifyProps) {
         {/* ---------------------------------------------------------------- */}
         {/* Sidebar                                                          */}
         {/* ---------------------------------------------------------------- */}
+        {!isMobile && (
         <aside className="flex w-56 shrink-0 flex-col justify-between border-r border-white/5 bg-black p-4">
           <div className="min-h-0 flex-1 overflow-y-auto">
             {/* Brand */}
@@ -159,13 +166,25 @@ export default function Spotify({}: SpotifyProps) {
             </span>
           </button>
         </aside>
+        )}
 
         {/* ---------------------------------------------------------------- */}
         {/* Main content                                                     */}
         {/* ---------------------------------------------------------------- */}
-        <main className="relative flex min-h-0 flex-1 flex-col overflow-y-auto bg-gradient-to-b from-[#2a1b3d] via-[#121212] to-[#121212] p-6">
-          {/* Top header */}
-          <header className="mb-2 flex items-center justify-between">
+        <main
+          className={`relative flex min-h-0 flex-1 flex-col overflow-y-auto bg-gradient-to-b from-[#2a1b3d] via-[#121212] to-[#121212] ${
+            isMobile ? "px-5 pb-10 pt-28" : "p-6"
+          }`}
+        >
+          {isMobile && (
+            <div className="fixed inset-x-6 top-14 z-50 flex items-center justify-between">
+              {onBack ? <IOSBackButton onClick={onBack} /> : <span className="h-14 w-14" />}
+              <IOSMailButton onClick={onMail} />
+            </div>
+          )}
+
+          {/* Top header (desktop only) */}
+          <header className={`mb-2 items-center justify-between ${isMobile ? "hidden" : "flex"}`}>
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -199,15 +218,19 @@ export default function Spotify({}: SpotifyProps) {
           </header>
 
           {/* Hero / album view */}
-          <section className="mb-6 flex items-end gap-6 pt-4">
+          <section
+            className={`mb-6 flex pt-4 ${isMobile ? "flex-col items-center gap-5 text-center" : "items-end gap-6"}`}
+          >
             <img
               src={currentTrack.cover || "/placeholder.svg"}
               alt={`${currentTrack.title} cover`}
-              className="h-44 w-44 shrink-0 rounded-xl object-cover shadow-[0_12px_30px_rgba(0,0,0,0.5)]"
+              className={`shrink-0 rounded-xl object-cover shadow-[0_12px_30px_rgba(0,0,0,0.5)] ${
+                isMobile ? "h-60 w-60" : "h-44 w-44"
+              }`}
             />
-            <div className="min-w-0 pb-1">
+            <div className={`min-w-0 pb-1 ${isMobile ? "w-full" : ""}`}>
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/70">Album</p>
-              <h1 className="truncate text-[32px] font-bold leading-tight">{currentTrack.title}</h1>
+              <h1 className={`truncate font-bold leading-tight ${isMobile ? "text-2xl" : "text-[32px]"}`}>{currentTrack.title}</h1>
               <p className="truncate text-sm text-white/70">{currentTrack.artist}</p>
               <p className="truncate text-sm text-white/50">{currentTrack.album}</p>
             </div>
@@ -378,8 +401,8 @@ export default function Spotify({}: SpotifyProps) {
             </ul>
           </section>
 
-          {/* Volume & extra toolbar */}
-          <footer className="mt-auto flex items-center gap-4 border-t border-white/10 pt-4">
+          {/* Volume & extra toolbar (desktop only: phones use hardware volume) */}
+          <footer className={`mt-auto items-center gap-4 border-t border-white/10 pt-4 ${isMobile ? "hidden" : "flex"}`}>
             <button
               type="button"
               aria-label={isMuted ? "Unmute" : "Mute"}

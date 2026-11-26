@@ -13,6 +13,8 @@ import PremierePro from "@/components/apps/premierepro"
 import AfterEffects from "@/components/apps/aftereffects"
 import Photoshop from "@/components/apps/photoshop"
 import Illustrator from "@/components/apps/illustrator"
+import Videos from "@/components/apps/videos"
+import Designs from "@/components/apps/designs"
 import {
   clampPosition,
   clampSize,
@@ -41,6 +43,8 @@ const componentMap: Record<
   AfterEffects,
   Photoshop,
   Illustrator,
+  Videos,
+  Designs,
 }
 
 interface WindowProps {

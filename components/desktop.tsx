@@ -18,13 +18,10 @@ import IdleHintsOverlay, { ENABLE_IDLE_HINTS } from "@/components/idle-hints-ove
 import { MusicProvider } from "@/components/music-provider"
 import type { AppWindow } from "@/types"
 import { IOSProfileWidget } from "@/components/ios/ios-profile-widget";
+import { AUTO_OPEN_DELAY_MS, consumeAutoOpen, isAutoOpenConsumed } from "@/lib/auto-open"
 
 /** The portfolio owner's channel, opened in a new tab instead of a window. */
 const YOUTUBE_URL = "https://www.youtube.com/@Cactuxbeer"
-
-/** Delay before Premiere Pro opens on its own if the visitor hasn't opened anything. */
-const AUTO_OPEN_DELAY_MS = 5000
-let autoOpenedThisPageLoad = false
 
 interface DesktopProps {
   onSleep: () => void
@@ -206,7 +203,7 @@ export default function Desktop({
     })
   }
 
-  // Auto-open Premiere Pro a few seconds after the desktop appears, but only
+  // Auto-open the Videos app a few seconds after the desktop appears, but only
   // if the visitor hasn't already opened something themselves.
   const hasAutoOpenedRef = useRef(false)
   const autoOpenTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -216,6 +213,7 @@ export default function Desktop({
   useEffect(() => {
     if (openWindows.length > 0 || showLaunchpad || showContact) {
       hasAutoOpenedRef.current = true
+      consumeAutoOpen()
       if (autoOpenTimerRef.current) {
         clearTimeout(autoOpenTimerRef.current)
         autoOpenTimerRef.current = null
@@ -224,16 +222,16 @@ export default function Desktop({
   }, [openWindows.length, showLaunchpad, showContact])
 
   useEffect(() => {
-    // Module-level guard keeps it to once per page load, even if Desktop
-    // remounts after sleep/restart.
-    if (hasAutoOpenedRef.current || autoOpenedThisPageLoad) return
+    // The shared guard keeps it to once per page load, even if Desktop
+    // remounts after sleep/restart or a resize from the iOS layout.
+    if (hasAutoOpenedRef.current || isAutoOpenConsumed()) return
 
     autoOpenTimerRef.current = setTimeout(() => {
       autoOpenTimerRef.current = null
-      if (hasAutoOpenedRef.current || autoOpenedThisPageLoad) return
+      if (hasAutoOpenedRef.current || isAutoOpenConsumed()) return
       hasAutoOpenedRef.current = true
-      autoOpenedThisPageLoad = true
-      openAppById("premiere", "Premiere Pro", "PremierePro")
+      consumeAutoOpen()
+      openAppById("videos", "Videos", "Videos")
     }, AUTO_OPEN_DELAY_MS)
 
     return () => {
@@ -299,7 +297,11 @@ export default function Desktop({
 
         {/* Desktop Widget - stays in the background desktop layer, links stay clickable */}
         <div className="absolute left-1/2 top-10 z-10 -translate-x-1/2">
-          <IOSProfileWidget desktop onOpenMail={() => setShowContact(true)} />
+          <IOSProfileWidget
+            desktop
+            onOpenMail={() => setShowContact(true)}
+            onOpenNotes={() => openAppById("notes", "Notes", "Notes")}
+          />
         </div>
 
         {/* Windows layer - above desktop widgets, below the dock and menu bar */}

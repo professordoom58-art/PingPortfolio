@@ -21,7 +21,7 @@ export default function IOSDock({
       id: "safari",
       layoutId: "safari",
       icon: "/safari.png",
-      alt: "Safari",
+      alt: "Testimonials",
       scale: 1.34,
       onClick: onSafariClick,
     },

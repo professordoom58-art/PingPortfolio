@@ -1,10 +1,9 @@
 "use client"
 
 import { Mail } from "lucide-react"
-import { Caveat } from "next/font/google"
+import { Manrope } from "next/font/google"
 
-// Same hand-drawn annotation font as the macOS idle hints (components/idle-hints-overlay.tsx).
-const handwritten = Caveat({ subsets: ["latin"], weight: ["400", "600"], display: "swap" })
+const manrope = Manrope({ subsets: ["latin"], weight: ["600"], display: "swap" })
 
 interface IOSMailButtonProps {
     onClick?: () => void
@@ -12,7 +11,7 @@ interface IOSMailButtonProps {
 
 /**
  * Frosted-glass mail button that sits opposite the iOS back button and opens
- * the copyable "Get in touch" contact sheet. The calligraphy "Contact me"
+ * the copyable "Get in touch" contact sheet. The "Contact me"
  * label is part of the tappable button, so taps near the label still work.
  */
 export default function IOSMailButton({
@@ -28,7 +27,7 @@ export default function IOSMailButton({
             {/* Hidden only on very narrow screens (<=359px) so it never clips. */}
             <span
                 aria-hidden="true"
-                className={`${handwritten.className} hidden min-[360px]:inline-block -rotate-2 whitespace-nowrap text-sm sm:text-base leading-none text-white/75 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] pointer-events-none`}
+                className={`${manrope.className} hidden min-[360px]:inline-block whitespace-nowrap text-sm font-semibold leading-none text-white/75 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] pointer-events-none`}
             >
                 Contact me
             </span>

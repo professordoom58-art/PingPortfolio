@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { AUTOPLAY_DELAY_MS } from "@/lib/auto-open"
 import Image from "next/image"
 import { openMailto } from "@/lib/mailto"
 import {
@@ -100,6 +101,22 @@ const SERVICES = [
 
 const MUTED = "text-zinc-400"
 
+/** The video that starts playing shortly after Premiere Pro opens. */
+const FIRST_EMBED_TITLE = PREMIERE_VIDEOS.find((video) => video.embed)?.title
+
+/**
+ * Adds YouTube autoplay params. Browsers only allow sound without a click
+ * first, so the video starts muted when the visitor hasn't interacted with
+ * the page yet (e.g. when Premiere opened on its own).
+ */
+function withAutoplay(embed: string, muted: boolean) {
+  const url = new URL(embed)
+  url.searchParams.set("autoplay", "1")
+  url.searchParams.set("playsinline", "1")
+  if (muted) url.searchParams.set("mute", "1")
+  return url.toString()
+}
+
 export default function PremierePro({
   isMobile = false,
   hideAdobeHeader = false,
@@ -110,6 +127,18 @@ export default function PremierePro({
   const [activeNav, setActiveNav] = useState<string>("Home")
   const [activeWorkspace, setActiveWorkspace] = useState<string>("Home")
   const [activeFormat, setActiveFormat] = useState<VideoFormat>("long")
+  // null until the autoplay delay passes; then whether to start muted.
+  const [autoplayMuted, setAutoplayMuted] = useState<boolean | null>(null)
+
+  // Start the first video a moment after the app opens.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const hasInteracted =
+        typeof navigator !== "undefined" && navigator.userActivation?.hasBeenActive === true
+      setAutoplayMuted(!hasInteracted)
+    }, AUTOPLAY_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [])
 
   const visibleVideos = PREMIERE_VIDEOS.filter((video) => video.format === activeFormat)
 
@@ -302,7 +331,11 @@ export default function PremierePro({
                     {video.embed ? (
                       <iframe
                         className="block aspect-video w-full"
-                        src={video.embed}
+                        src={
+                          autoplayMuted !== null && video.title === FIRST_EMBED_TITLE
+                            ? withAutoplay(video.embed, autoplayMuted)
+                            : video.embed
+                        }
                         title={video.title}
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                         referrerPolicy="strict-origin-when-cross-origin"

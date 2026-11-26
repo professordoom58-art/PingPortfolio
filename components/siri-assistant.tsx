@@ -16,7 +16,7 @@ interface SiriAssistantProps {
 
 const QUICK_PROMPTS = [
   "Who is Mihir Suthar?",
-  "Show Premiere Pro & AE work",
+  "Show me Mihir's videos",
   "How can I hire/contact Mihir?",
 ]
 
@@ -37,14 +37,14 @@ function answer(query: string): AssistantReply {
   if (q.includes("premiere") || q.includes("after effects") || q.includes("ae") || q.includes("video") || q.includes("edit")) {
     return {
       text: "Mihir edits narrative, long-form and explainer video in Premiere Pro, and builds motion graphics, VFX and logo animation in After Effects. Over 1000 hours edited across 35+ projects.",
-      launch: { id: "premiere", title: "Premiere Pro", component: "PremierePro" },
+      launch: { id: "videos", title: "Videos", component: "Videos" },
     }
   }
 
   if (q.includes("photoshop") || q.includes("illustrator") || q.includes("design") || q.includes("thumbnail")) {
     return {
       text: "Design work covers Photoshop and Illustrator: thumbnails, brand assets, social creatives and marketing visuals.",
-      launch: { id: "photoshop", title: "Photoshop", component: "Photoshop" },
+      launch: { id: "designs", title: "Designs", component: "Designs" },
     }
   }
 

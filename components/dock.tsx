@@ -31,10 +31,14 @@ const dockApps = [
   { id: "launchpad", title: "Launchpad", icon: "/launchpad.png", component: "Launchpad", isSystem: true, iconScale: "scale-[0.88]" },
   { id: "mail", title: "Mail", icon: "/mail.png", component: "Mail", iconScale: "scale-[0.97]" },
   { id: "notes", title: "Notes", icon: "/notes.png", component: "Notes", iconScale: "scale-[0.92]" },
-  { id: "premiere", title: "Premiere Pro", icon: "/premiere.png", component: "PremierePro", iconScale: "scale-[1.09]" },
-  { id: "aftereffects", title: "After Effects", icon: "/aftereffects.png", component: "AfterEffects", iconScale: "scale-[1.09]" },
-  { id: "photoshop", title: "Photoshop", icon: "/photoshop.png", component: "Photoshop", iconScale: "scale-[1.09]" },
-  { id: "illustrator", title: "Illustrator", icon: "/illustrator.png", component: "Illustrator", iconScale: "scale-[1.09]" },
+  // Fur icons (Videos camera, Designs flower) both cover ~92% of their canvas and read bright, so 0.86 optically.
+  { id: "videos", title: "Videos", icon: "/videos-camera-icon.webp", component: "Videos", iconScale: "scale-[0.86]" },
+  { id: "designs", title: "Designs", icon: "/designs-icon.webp", component: "Designs", iconScale: "scale-[0.86]" },
+  // Adobe apps are hidden for now (their code is untouched). Uncomment to bring them back:
+  // { id: "premiere", title: "Premiere Pro", icon: "/premiere.png", component: "PremierePro", iconScale: "scale-[1.09]" },
+  // { id: "aftereffects", title: "After Effects", icon: "/aftereffects.png", component: "AfterEffects", iconScale: "scale-[1.09]" },
+  // { id: "photoshop", title: "Photoshop", icon: "/photoshop.png", component: "Photoshop", iconScale: "scale-[1.09]" },
+  // { id: "illustrator", title: "Illustrator", icon: "/illustrator.png", component: "Illustrator", iconScale: "scale-[1.09]" },
   { id: "terminal", title: "Terminal", icon: "/terminal.png", component: "Terminal", iconScale: "scale-[1.09]" },
   { id: "youtube", title: "YouTube", icon: "/youtube.png", component: "YouTube", iconScale: "scale-[1.09]" },
   { id: "spotify", title: "Spotify", icon: "/spotify.png", component: "Spotify", iconScale: "scale-[1.09]" },

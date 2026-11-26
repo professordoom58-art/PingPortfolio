@@ -34,7 +34,7 @@ const DOCK_HEIGHT = 64
 const DOCK_PADDING_X = 12
 const DOCK_BORDER = 1
 const DOCK_CELL = 64
-const DOCK_ICONS = 10
+const DOCK_ICONS = 8
 const DOCK_WIDTH = DOCK_PADDING_X * 2 + DOCK_BORDER * 2 + DOCK_CELL * DOCK_ICONS // 666
 
 /** Top edge of the dock container, measured from the viewport bottom. */
@@ -43,7 +43,7 @@ const DOCK_TOP = DOCK_BOTTOM + DOCK_HEIGHT // 72
 /** Every arrow tip sits here: 12px above the dock's top border. */
 const TIP_Y = DOCK_TOP + 12 // 84
 
-/** Dock order: Launchpad 0 / Mail 1 / Notes 2 / Premiere 3 / Ae 4 / Ps 5 / Ai 6 / Terminal 7 / YouTube 8 / Spotify 9 */
+/** Dock order: Launchpad 0 / Mail 1 / Notes 2 / Videos 3 / Designs 4 / Terminal 5 / YouTube 6 / Spotify 7 */
 const iconCenterX = (index: number) =>
   DOCK_BORDER + DOCK_PADDING_X + DOCK_CELL * index + DOCK_CELL / 2 - DOCK_WIDTH / 2
 
@@ -79,10 +79,10 @@ const HINTS = [
     head: "M 133 123 L 140 132 L 147 123",
   },
   {
-    id: "aftereffects",
-    label: "check out my skills",
-    /** Icon 4 -> After Effects. Centre offset from the viewport centre: -32px. */
-    centerX: iconCenterX(4),
+    id: "videos",
+    label: "watch my edits",
+    /** Icon 3 -> Videos. */
+    centerX: iconCenterX(3),
     tilt: -3,
     // Puts the label's centre exactly on the squiggle's start x (88 - 300/2).
     labelShift: -62,
@@ -95,8 +95,8 @@ const HINTS = [
   {
     id: "spotify",
     label: "listen to some music",
-    /** Icon 9 -> Spotify. Centre offset from the viewport centre: +288px. */
-    centerX: iconCenterX(9),
+    /** Icon 7 -> Spotify. */
+    centerX: iconCenterX(7),
     tilt: 3,
     // Puts the label's centre exactly on the squiggle's start x (92 - 300/2).
     labelShift: -58,

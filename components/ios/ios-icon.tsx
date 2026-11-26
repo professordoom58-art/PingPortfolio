@@ -7,6 +7,8 @@ interface IOSIconProps {
     title: string
     onClick: () => void
     layoutId: string
+    /** Optical correction for icons drawn with transparent padding. */
+    scale?: number
 }
 
 export default function IOSIcon({
@@ -14,6 +16,7 @@ export default function IOSIcon({
     title,
     onClick,
     layoutId,
+    scale,
 }: IOSIconProps) {
     return (
         <div className="flex flex-col items-center">
@@ -22,10 +25,11 @@ export default function IOSIcon({
                 alt={title}
                 layoutId={layoutId}
                 size={80}
+                scale={scale}
                 onClick={onClick}
             />
 
-            <span className="mt-1.0 text-[15px] font-medium text-white text-center leading-none">
+            <span className="mt-2 text-[15px] font-medium text-white text-center leading-none [text-shadow:0_1px_3px_rgba(0,0,0,0.35)]">
                 {title}
             </span>
         </div>

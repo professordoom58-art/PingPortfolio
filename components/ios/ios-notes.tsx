@@ -1,10 +1,10 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 
-import { ChevronLeft, Ellipsis } from "lucide-react"
+import { ChevronLeft } from "lucide-react"
 import IOSMailButton from "@/components/ios/ios-mail-button"
+import { NoteHeader, PaperTexture, noteBodyClass, withHighlights } from "@/components/notes/note-charm"
 
 type Note = {
     id: string
@@ -22,10 +22,10 @@ const NOTES: Note[] = [
         month: "Today",
         body: `Hi, I'm Mihir.
 
-I bring your ideas to life and carry forward your vision of what your BEST OF THE BEST video looks like.
-Work with me to to create the best content that we can output.
-You create the magic and I just happen to have the tools to amplify your story.
-Video editing is always the second step to perfection, First Step is you!
+I bring your ideas to life and shape the BEST OF THE BEST version of your video.
+You create the magic; I just have the tools to amplify your story.
+Editing is the second step to perfection. First Step is you!
+My fav things are right there on the home screen: Spotify, Wordle and a video to edit.
 
 Contact
 
@@ -35,26 +35,6 @@ Arrange a Zoom call to connect: pingmihir@outlook.com`,
 ]
 
 const LINK_PATTERN = /([\w.+-]+@[\w-]+\.[\w.-]+|\+?\d[\d\s-]{7,}\d)/g
-
-/**
- * Today's date, read after mount: the clock can't run during SSR without
- * mismatching the client's, so the first paint is blank and settles right away.
- */
-function useToday() {
-    const [today, setToday] = useState("")
-
-    useEffect(() => {
-        setToday(
-            new Date().toLocaleDateString("en-US", {
-                month: "2-digit",
-                day: "2-digit",
-                year: "numeric",
-            })
-        )
-    }, [])
-
-    return today
-}
 
 function renderLine(line: string, onOpenMail?: () => void) {
     return line.split(LINK_PATTERN).map((part, index) => {
@@ -105,59 +85,17 @@ export default function IOSNotes({
     onBack,
     onOpenMail,
 }: IOSNotesProps) {
-    // Open straight into the portfolio note, not the one-note list.
-    const [selectedNote, setSelectedNote] = useState<Note | null>(NOTES[0])
+    // Notes has no list screen: it always shows the portfolio note.
+    const selectedNote = NOTES[0]
 
-    const [search, setSearch] = useState("")
-    const today = useToday()
-
-    // NOTE: scroll-linked header animations used to live here via
-    // useScroll({ container: scrollRef }). That threw "Container ref is defined
-    // but not hydrated" because the notes list (the only element carrying the
-    // ref) is not mounted on first render -- we open straight into
-    // NOTES[0], so the list is behind the `!selectedNote` branch.
-    // The derived transforms were also never rendered. If you re-add them, put
-    // them inside a component that owns its own ref and only mounts together
-    // with the scrollable element (see <NotesList> pattern), never in the
-    // parent that conditionally renders it.
-    const filteredNotes = useMemo(() => {
-        if (!search.trim()) return NOTES
-
-        const query = search.toLowerCase()
-
-        return NOTES.filter((note) => {
-            return (
-                note.title.toLowerCase().includes(query) ||
-                note.body.toLowerCase().includes(query)
-            )
-        })
-    }, [search])
-
-    const groupedNotes = useMemo(() => {
-        const groups: Record<string, Note[]> = {}
-
-        filteredNotes.forEach((note) => {
-            if (!groups[note.month]) {
-                groups[note.month] = []
-            }
-
-            groups[note.month].push(note)
-        })
-
-        return groups
-    }, [filteredNotes])
     return (
         <div className="relative h-full bg-black text-white overflow-hidden">
+            <PaperTexture />
             <div className="absolute top-14 left-5 z-50">
 
                 <button
-                    onClick={() => {
-                        if (selectedNote) {
-                            setSelectedNote(null)
-                        } else {
-                            onBack?.()
-                        }
-                    }}
+                    onClick={() => onBack?.()}
+                    aria-label="Back to home screen"
                     className="
 flex
 items-center
@@ -192,28 +130,6 @@ duration-200
 
                 <IOSMailButton onClick={onOpenMail} />
 
-                <button
-                    className="
-            flex
-            items-center
-            justify-center
-            w-14
-            h-14
-            rounded-full
-            bg-[#1c1c1e]/90
-            backdrop-blur-xl
-            border
-            border-white/10
-            shadow-[inset_0_0_18px_rgba(255,255,255,.03)]
-            active:scale-95
-            transition
-        "
-                >
-                    <Ellipsis
-                        size={26}
-                        strokeWidth={3}
-                    />
-                </button>
 
             </div>
             <div
@@ -231,154 +147,6 @@ duration-200
   "
             />
             <AnimatePresence initial={false}>
-
-
-                {/* ===========================
-             NOTES LIST
-        ============================ */}
-
-                {!selectedNote ? (
-
-                    <motion.div
-                        key="notes-list"
-                        initial={{ x: -15, opacity: 0 }}
-                        animate={{ x: 0, opacity: 1 }}
-                        exit={{ x: -40, opacity: 0 }}
-                        transition={{
-                            duration: 0.22,
-                            ease: [0.32, 0.72, 0, 1],
-                        }}
-                        className="absolute inset-0 overflow-y-auto pt-32 pb-24"
-                    >
-
-                        {/* Search */}
-                        <div className="px-5 pb-3">
-                            <h1 className="text-[30px] font-bold tracking-[-0.03em] text-white">
-                                Notes
-                            </h1>
-
-                            <p className="mt-1 text-[13px] text-zinc-500">
-                                {filteredNotes.length} Notes
-                            </p>
-                        </div>
-
-                        {/* Notes */}
-
-                        <div
-                            className="
-              flex-1
-              overflow-y-auto
-              px-5
-              pb-24
-            "
-                        >
-
-                            {Object.entries(groupedNotes).map(
-                                ([month, monthNotes]) => (
-
-                                    <div
-                                        key={month}
-                                        className="mb-8"
-                                    >
-
-                                        <h2
-                                            className="
-                      text-[18px]
-                      font-semibold
-                      text-zinc-500
-                      mb-2
-                    "
-                                        >
-                                            {month}
-                                        </h2>
-
-                                        <div
-                                            className="
-                      rounded-3xl
-                      overflow-hidden
-                      bg-[#1c1c1e]
-                    "
-                                        >
-
-                                            {monthNotes.map(
-                                                (note, index) => (
-
-                                                    <motion.button
-                                                        key={note.id}
-                                                        whileTap={{ scale: 0.985 }}
-                                                        onClick={() => setSelectedNote(note)}
-                                                        className={`
-                              w-full
-                              px-5
-                              py-3
-                              text-left
-                              active:bg-[#2c2c2e]
-                              transition-colors
-                              ${index !==
-                                                                monthNotes.length - 1
-                                                                ? "border-b border-white/10"
-                                                                : ""
-                                                            }
-                            `}
-                                                    >
-
-                                                        <div
-                                                            className="
-                              text-[17px]
-                              font-semibold
-                              truncate
-                            "
-                                                        >
-                                                            {note.title}
-                                                        </div>
-
-                                                        <div
-                                                            className="
-                              mt-0.5
-                            
-                              flex
-                              gap-2
-                              text-[15px]
-                              text-zinc-500
-                              overflow-hidden
-                            "
-                                                        >
-
-                                                            <span className="shrink-0">
-                                                                {note.date || today}
-                                                            </span>
-
-                                                            <span className="truncate">
-                                                                {
-                                                                    note.body
-                                                                        .split("\n")
-                                                                        .find(
-                                                                            (line) =>
-                                                                                line.trim()
-                                                                        )
-                                                                }
-                                                            </span>
-
-                                                        </div>
-
-                                                    </motion.button>
-
-                                                )
-                                            )}
-
-                                        </div>
-
-                                    </div>
-
-                                )
-                            )}
-
-                        </div>
-
-                    </motion.div>
-
-                ) : (
-
                     <motion.div
                         key="note"
                         initial={{ opacity: 0 }}
@@ -402,46 +170,23 @@ duration-200
 
                         {/* Content */}
 
-                        <div
-                            className="
-        px-6
-        pb-28
-    "
-                        >
+                        <div className="px-1 pb-28">
 
-                            <p
-                                className="
-                text-center
-                text-[13px]
-                text-zinc-500
-              "
-                            >
-                                {selectedNote.date}
-                            </p>
-
-                            <h1
-                                className="
-                text-[34px]
-                font-bold
-                mt-4
-                mb-8
-              "
-                            >
-                                {selectedNote.title}
-                            </h1>
+                            <NoteHeader
+                                title={selectedNote.title}
+                                size="sm"
+                                titleClassName="text-[34px] font-bold"
+                            />
 
                             <div
-                                className="
-                whitespace-pre-wrap
-                leading-8
-                text-[17px]
-              "
+                                className={`${noteBodyClass} -mx-2 whitespace-pre-wrap rounded-lg px-2 text-[17px]`}
+                                style={{ ["--grid" as string]: "30px" }}
                             >
                                 {selectedNote.body
                                     .split("\n")
                                     .map((line, index, lines) => (
                                         <span key={index}>
-                                            {renderLine(line, onOpenMail)}
+                                            {withHighlights(line, (text) => renderLine(text, onOpenMail))}
                                             {index < lines.length - 1 ? "\n" : null}
                                         </span>
                                     ))}
@@ -450,8 +195,6 @@ duration-200
                         </div>
 
                     </motion.div>
-
-                )}
 
             </AnimatePresence>
 

@@ -42,8 +42,8 @@ export const getBottomBound = () =>
 export const getAvailableHeight = () => getBottomBound() - getTopBound()
 
 /**
- * Default window size: spacious but always inside the usable desktop area.
- * Desktop target is min(850px, 85vw) x min(600px, 75vh).
+ * Default window size: ~60% of the screen width (never narrower than 850px)
+ * and the full height between the menu bar and the dock.
  */
 export const getDefaultSize = () => {
   if (typeof globalThis.window === "undefined") {
@@ -55,14 +55,10 @@ export const getDefaultSize = () => {
   const availableHeight = getAvailableHeight()
 
   const width = Math.round(
-    clamp(Math.min(850, vw * 0.85), MIN_WINDOW_WIDTH, vw - SCREEN_MARGIN * 2),
+    clamp(Math.max(850, vw * 0.6), MIN_WINDOW_WIDTH, vw - SCREEN_MARGIN * 2),
   )
   const height = Math.round(
-    clamp(
-      Math.min(600, vh * 0.75),
-      Math.min(MIN_WINDOW_HEIGHT, availableHeight),
-      availableHeight,
-    ),
+    clamp(availableHeight, Math.min(MIN_WINDOW_HEIGHT, availableHeight), availableHeight),
   )
 
   return { width, height }

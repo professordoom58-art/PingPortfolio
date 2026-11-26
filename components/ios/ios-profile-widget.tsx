@@ -35,13 +35,16 @@ const SOCIALS = [
 
 interface IOSProfileWidgetProps {
   desktop?: boolean;
-  /** Desktop only: opens the "Get in touch" Mail modal instead of a mailto link. */
+  /** Opens the "Get in touch" Mail sheet instead of a mailto link (which does nothing without a mail app). */
   onOpenMail?: () => void;
+  /** Opens the Portfolio note in the Notes app when the name is tapped. */
+  onOpenNotes?: () => void;
 }
 
 export function IOSProfileWidget({
   desktop = false,
   onOpenMail,
+  onOpenNotes,
 }: IOSProfileWidgetProps) {
   return (
     <motion.div
@@ -140,7 +143,18 @@ ${desktop
     ${desktop ? "text-[24px]" : "text-[22px]"}
   `}
             >
-              Mihir Suthar
+              {onOpenNotes ? (
+                <button
+                  type="button"
+                  onClick={onOpenNotes}
+                  aria-label="Open Mihir Suthar's portfolio note"
+                  className="text-left transition-opacity hover:opacity-80 active:opacity-60"
+                >
+                  Mihir Suthar
+                </button>
+              ) : (
+                "Mihir Suthar"
+              )}
             </h2>
 
             <div
