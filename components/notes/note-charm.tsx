@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { Caveat, Shantell_Sans } from "next/font/google"
+import { Caveat, Manrope } from "next/font/google"
 
 /**
  * Small touches that make the Portfolio note feel hand-made:
@@ -12,23 +12,14 @@ import { Caveat, Shantell_Sans } from "next/font/google"
 
 const handwritten = Caveat({ subsets: ["latin"], weight: ["600"], display: "swap" })
 
-/**
- * Note body font: Shantell Sans is a print (not cursive) face whose letters
- * can bounce off the baseline (BNCE) and wobble in shape (INFM), so each
- * letter looks slightly mismatched without reading as handwriting.
- */
-const noteFont = Shantell_Sans({
-  subsets: ["latin"],
-  axes: ["BNCE", "INFM"],
-  display: "swap",
-})
+/** Note body font: Manrope, same family as the "Contact me" label. */
+const noteFont = Manrope({ subsets: ["latin"], weight: ["400", "500"], display: "swap" })
 
 /**
- * Classes for the note description: the irregular font plus the dotted
- * notebook grid (see `.note-dots` in app/globals.css). `--grid` is both the
- * dot spacing and the line height, so every line sits on a row of dots.
+ * Classes for the note description (see `.note-body` in app/globals.css).
+ * `--grid` is the line height; a blank line in the note is one `--grid` tall.
  */
-export const noteBodyClass = `${noteFont.className} note-dots`
+export const noteBodyClass = `${noteFont.className} note-body`
 
 /* ------------------------------------------------------------------ */
 /* Marker highlights                                                   */
@@ -122,8 +113,8 @@ function Polaroid({ size }: { size: "sm" | "md" }) {
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/avatar.png"
-          alt="Mihir Suthar"
+          src="/note-photo.webp"
+          alt="Mihir Suthar in the mountains"
           draggable={false}
           className={`${photo} aspect-square select-none object-cover`}
         />
@@ -159,9 +150,10 @@ export function NoteHeader({
         size === "sm" ? "mb-3 min-h-[92px]" : "mb-4 min-h-[124px]"
       }`}
     >
-      {/* The polaroid hangs off the title's right edge, so the title stays
-          centred and the photo always sits right beside it. */}
-      <div className="relative">
+      {/* The polaroid hangs off the title's right edge. The right margin equals
+          the polaroid's width + gap, so title and photo are centred as a pair
+          (the title sits a little left of centre to make room). */}
+      <div className={`relative ${size === "sm" ? "mr-[82px]" : "mr-[128px]"}`}>
         <h1 className={titleClassName}>{title}</h1>
         <div
           className={`absolute left-full top-1/2 w-max -translate-y-1/2 ${size === "sm" ? "ml-3" : "ml-6"}`}

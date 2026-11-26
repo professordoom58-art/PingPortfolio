@@ -122,15 +122,10 @@ body {
   transform: rotate(4deg);
 }
 
-/* Dotted notebook grid. --grid is the dot spacing AND the line height, and
-   the dots are offset so each row sits just under the text baseline. */
-.note-dots {
+/* Note description. --grid is the line height (a blank line is one --grid). */
+.note-body {
   --grid: 28px;
   line-height: var(--grid);
-  font-variation-settings: "BNCE" 55, "INFM" 70;
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.2) 1px, transparent 1.6px);
-  background-size: var(--grid) var(--grid);
-  background-position: calc(var(--grid) * -0.5) calc(var(--grid) * 0.32);
 }
 
 @media (prefers-reduced-motion: reduce) {
