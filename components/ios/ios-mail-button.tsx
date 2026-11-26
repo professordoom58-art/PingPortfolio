@@ -1,9 +1,8 @@
 "use client"
 
 import { Mail } from "lucide-react"
-import { Manrope } from "next/font/google"
+import { manrope } from "@/lib/fonts"
 
-const manrope = Manrope({ subsets: ["latin"], weight: ["600"], display: "swap" })
 
 interface IOSMailButtonProps {
     onClick?: () => void

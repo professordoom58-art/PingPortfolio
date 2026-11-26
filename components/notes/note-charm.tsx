@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { Caveat, Manrope } from "next/font/google"
+import { caveat, manrope } from "@/lib/fonts"
 
 /**
  * Small touches that make the Portfolio note feel hand-made:
@@ -10,10 +10,10 @@ import { Caveat, Manrope } from "next/font/google"
  * (components/ios/ios-notes.tsx) Notes apps.
  */
 
-const handwritten = Caveat({ subsets: ["latin"], weight: ["600"], display: "swap" })
+const handwritten = caveat
 
 /** Note body font: Manrope, same family as the "Contact me" label. */
-const noteFont = Manrope({ subsets: ["latin"], weight: ["400", "500"], display: "swap" })
+const noteFont = manrope
 
 /**
  * Classes for the note description (see `.note-body` in app/globals.css).
@@ -119,7 +119,7 @@ function Polaroid({ size }: { size: "sm" | "md" }) {
           className={`${photo} aspect-square select-none object-cover`}
         />
         <figcaption
-          className={`${handwritten.className} absolute inset-x-0 bottom-0 text-center leading-5 text-zinc-700 ${
+          className={`${handwritten.className} absolute inset-x-0 bottom-0 text-center font-semibold leading-5 text-zinc-700 ${
             size === "sm" ? "text-[11px]" : "text-[13px]"
           }`}
         >

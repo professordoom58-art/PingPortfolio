@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Caveat } from "next/font/google"
+import { caveat } from "@/lib/fonts"
 
 // KILLSWITCH: Set to false (or delete <IdleHintsOverlay/>) to completely disable idle hints
 export const ENABLE_IDLE_HINTS = true
@@ -9,7 +9,7 @@ export const ENABLE_IDLE_HINTS = true
 /** How long the desktop must sit untouched before the hints appear. */
 const IDLE_DELAY = 3000
 
-const handwritten = Caveat({ subsets: ["latin"], weight: ["400", "600"], display: "swap" })
+const handwritten = caveat
 
 interface IdleHintsOverlayProps {
   /** False while the desktop is covered (app window, Launchpad, Spotlight, etc.). */
