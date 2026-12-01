@@ -18,7 +18,6 @@ import IOSSafari from "@/components/ios/ios-safari"
 import { LayoutGroup } from "framer-motion"
 import IOSNotes from "./ios-notes"
 import Wordle from "./wordle"
-import Spotify from "@/components/apps/spotify"
 import { MusicProvider } from "@/components/music-provider"
 import { IOSProfileWidget } from "./ios-profile-widget";
 import { AUTO_OPEN_DELAY_MS, consumeAutoOpen, isAutoOpenConsumed } from "@/lib/auto-open"
@@ -69,8 +68,6 @@ export default function IOSHome() {
     { id: "videos", name: "Videos", icon: "/videos-camera-icon.webp", scale: 0.94, shadow: APP_ICON_SHADOW },
     // Both fur icons read slightly large at full size; 0.94 matches the dock icons.
     { id: "designs", name: "Designs", icon: "/designs-icon.webp", scale: 0.94, shadow: APP_ICON_SHADOW },
-    // spotify.png covers ~80% of its canvas; 1.07 makes its visible tile match the fur icons.
-    { id: "spotify", name: "Spotify", icon: "/spotify.png", scale: 1.07 },
   ]
 
   // Adobe apps are hidden for now (their screens below still work). To bring
@@ -152,12 +149,6 @@ export default function IOSHome() {
         {activeApp === "videos" && (
           <IOSApp layoutId="videos" title="" showAppChrome={false} onBack={() => setActiveApp(null)}>
             <Videos isMobile onBack={() => setActiveApp(null)} onMail={() => setShowContact(true)} />
-          </IOSApp>
-        )}
-
-        {activeApp === "spotify" && (
-          <IOSApp layoutId="spotify" title="" showAppChrome={false} onBack={() => setActiveApp(null)}>
-            <Spotify isMobile onBack={() => setActiveApp(null)} onMail={() => setShowContact(true)} />
           </IOSApp>
         )}
 

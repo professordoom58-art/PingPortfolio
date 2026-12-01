@@ -5,6 +5,12 @@ import type React from "react"
 import { useState, useRef, useEffect } from "react"
 import { MoreHorizontal } from "lucide-react"
 import type { AppWindow } from "@/types"
+import {
+  DOCK_HINTS,
+  DockHint as DockHintAnnotation,
+  ENABLE_IDLE_HINTS,
+  useIdleHints,
+} from "@/components/dock-hints"
 
 // Apps pinned to the dock, mirroring the Launchpad grid.
 //
@@ -14,7 +20,7 @@ import type { AppWindow } from "@/types"
 // least half opaque) divided by canvas height:
 //
 //   launchpad 100.0%   mail 89.8%   notes 94.8%   weather 94.8%
-//   premiere / aftereffects / photoshop / illustrator / terminal / youtube / spotify 80.5%
+//   premiere / aftereffects / photoshop / illustrator / terminal / spotify 80.5%
 //
 // Dropped into the same 48px slot that makes Finder look ~22% bigger than the Adobe
 // icons. Each factor is  target / (slot * coverage)  with target = 42px, so the visible
@@ -23,7 +29,7 @@ import type { AppWindow } from "@/types"
 //   launchpad     42 / (48 * 1.0000) = 0.875 -> scale-[0.88]
 //   mail          42 / (48 * 0.8984) = 0.974 -> scale-[0.97]
 //   notes/weather 42 / (48 * 0.9475) = 0.923 -> scale-[0.92]
-//   adobe/term/yt/spotify  42 / (48 * 0.8047) = 1.087 -> scale-[1.09]
+//   adobe/term/spotify  42 / (48 * 0.8047) = 1.087 -> scale-[1.09]
 //
 // Keep these as literal class strings: Tailwind only generates a utility it can find
 // verbatim in the source, so a computed `scale-[${n}]` would silently produce nothing.
@@ -40,7 +46,7 @@ const dockApps = [
   // { id: "photoshop", title: "Photoshop", icon: "/photoshop.png", component: "Photoshop", iconScale: "scale-[1.09]" },
   // { id: "illustrator", title: "Illustrator", icon: "/illustrator.png", component: "Illustrator", iconScale: "scale-[1.09]" },
   { id: "terminal", title: "Terminal", icon: "/terminal.png", component: "Terminal", iconScale: "scale-[1.09]" },
-  { id: "youtube", title: "YouTube", icon: "/youtube.png", component: "YouTube", iconScale: "scale-[1.09]" },
+  // YouTube is not a dock app: it opens in a new tab from the portfolio card.
   { id: "spotify", title: "Spotify", icon: "/spotify.png", component: "Spotify", iconScale: "scale-[1.09]" },
 ]
 
@@ -48,13 +54,19 @@ interface DockProps {
   onAppClick: (app: AppWindow) => void
   onLaunchpadClick: () => void
   activeAppIds: string[]
+  /** False while the desktop is covered, so the idle hints stay hidden. */
+  hintsEnabled: boolean
 }
 
-export default function Dock({ onAppClick, onLaunchpadClick, activeAppIds }: DockProps) {
+export default function Dock({ onAppClick, onLaunchpadClick, activeAppIds, hintsEnabled }: DockProps) {
   const [mouseX, setMouseX] = useState<number | null>(null)
   const dockRef = useRef<HTMLDivElement>(null)
   const [isMobile, setIsMobile] = useState(false)
   const [showMobileMenu, setShowMobileMenu] = useState(false)
+
+  // Handwritten hints only appear on the desktop dock, once the visitor idles.
+  const isIdle = useIdleHints(hintsEnabled && !isMobile)
+  const hintsVisible = ENABLE_IDLE_HINTS && isIdle
 
   // Check if we're on a mobile device
   useEffect(() => {
@@ -195,7 +207,9 @@ export default function Dock({ onAppClick, onLaunchpadClick, activeAppIds }: Doc
           return (
             <div
               key={app.id}
-              className={`flex flex-col items-center justify-end h-full ${isMobile ? "px-3" : "px-2"}`}
+              // `relative` is the anchor: the idle annotation is positioned
+              // against this slot, so its arrow always lands on this icon.
+              className={`relative flex flex-col items-center justify-end h-full ${isMobile ? "px-3" : "px-2"}`}
               style={{
                 transform: isMobile ? "none" : `translateY(${(scale - 1) * -8}px)`,
                 zIndex: scale > 1 ? 10 : 1,
@@ -238,6 +252,10 @@ export default function Dock({ onAppClick, onLaunchpadClick, activeAppIds }: Doc
                   <div className="absolute bottom-[-5px] left-1/2 transform -translate-x-1/2 w-1 h-1 bg-white rounded-full"></div>
                 )}
               </div>
+
+              {!isMobile && DOCK_HINTS[app.id] && (
+                <DockHintAnnotation hint={DOCK_HINTS[app.id]} visible={hintsVisible} />
+              )}
             </div>
           )
         })}

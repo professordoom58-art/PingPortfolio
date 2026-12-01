@@ -60,10 +60,10 @@ export function openMailto(subject: string = CONTACT_SUBJECT, body?: string): vo
 }
 
 /** Clipboard write with a legacy fallback for non-secure contexts. */
-export async function copyEmail(): Promise<boolean> {
+export async function copyText(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(CONTACT_EMAIL)
+      await navigator.clipboard.writeText(text)
       return true
     }
   } catch {
@@ -72,7 +72,7 @@ export async function copyEmail(): Promise<boolean> {
 
   try {
     const input = document.createElement("textarea")
-    input.value = CONTACT_EMAIL
+    input.value = text
     input.setAttribute("readonly", "")
     input.style.position = "fixed"
     input.style.opacity = "0"
@@ -84,4 +84,9 @@ export async function copyEmail(): Promise<boolean> {
   } catch {
     return false
   }
+}
+
+/** Copy just the contact address. */
+export function copyEmail(): Promise<boolean> {
+  return copyText(CONTACT_EMAIL)
 }

@@ -70,9 +70,18 @@ export default function Videos(props: PortfolioAppProps) {
 
       <div role="tabpanel" className="space-y-8">
         {visible.map((video) => {
+          const caption = (
+            <p className="mt-2 px-1 text-[13px] leading-relaxed text-white/60">
+              {video.note}
+            </p>
+          )
+
           if ("reel" in video) {
             return (
-              <InstagramReelCard key={video.title} reelId={video.reel.id} username={video.reel.username} />
+              <div key={video.title}>
+                <InstagramReelCard reelId={video.reel.id} username={video.reel.username} />
+                {caption}
+              </div>
             )
           }
 
@@ -82,18 +91,18 @@ export default function Videos(props: PortfolioAppProps) {
               : video.embed
 
           return (
-            <div
-              key={video.title}
-              className="overflow-hidden rounded-xl border border-white/10 bg-[#0d0d11] shadow-[0_15px_40px_rgba(0,0,0,0.45)]"
-            >
-              <iframe
-                className="block aspect-video w-full"
-                src={src}
-                title={video.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-              />
+            <div key={video.title}>
+              <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0d0d11] shadow-[0_15px_40px_rgba(0,0,0,0.45)]">
+                <iframe
+                  className="block aspect-video w-full"
+                  src={src}
+                  title={video.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                />
+              </div>
+              {caption}
             </div>
           )
         })}

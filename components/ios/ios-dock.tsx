@@ -80,6 +80,7 @@ export default function IOSDock({
               damping: 32,
             }}
             className="
+              relative
               w-[64px]
               h-[64px]
               flex

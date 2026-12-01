@@ -14,7 +14,6 @@ import Spotlight from "@/components/spotlight"
 import AboutThisMac from "@/components/about-this-mac"
 import SiriAssistant from "@/components/siri-assistant"
 import ContactDialog from "@/components/contact-dialog"
-import IdleHintsOverlay, { ENABLE_IDLE_HINTS } from "@/components/idle-hints-overlay"
 import { MusicProvider } from "@/components/music-provider"
 import type { AppWindow } from "@/types"
 import { IOSProfileWidget } from "@/components/ios/ios-profile-widget";
@@ -352,6 +351,14 @@ export default function Desktop({
           onAppClick={openApp}
           onLaunchpadClick={toggleLaunchpad}
           activeAppIds={openWindows.map((w) => w.id)}
+          hintsEnabled={
+            !introActive &&
+            openWindows.length === 0 &&
+            !showLaunchpad &&
+            !showControlCenter &&
+            !showSpotlight &&
+            !showAbout
+          }
         />
 
         {/* About This Mac modal */}
@@ -362,19 +369,7 @@ export default function Desktop({
           />
         )}
 
-        {/* Idle handwritten hints — disabled by ENABLE_IDLE_HINTS in idle-hints-overlay.tsx */}
-        {ENABLE_IDLE_HINTS && (
-          <IdleHintsOverlay
-            enabled={
-              !introActive &&
-              openWindows.length === 0 &&
-              !showLaunchpad &&
-              !showControlCenter &&
-              !showSpotlight &&
-              !showAbout
-            }
-          />
-        )}
+        {/* Idle handwritten hints live inside the dock so they stay anchored to their icons */}
 
         {/* Apple Intelligence assistant */}
         {showSiri && (
