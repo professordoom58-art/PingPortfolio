@@ -9,6 +9,8 @@ interface IOSIconProps {
     layoutId: string
     /** Optical correction for icons drawn with transparent padding. */
     scale?: number
+    /** Optional shadow utilities for the icon tile. */
+    shadowClassName?: string
 }
 
 export default function IOSIcon({
@@ -17,6 +19,7 @@ export default function IOSIcon({
     onClick,
     layoutId,
     scale,
+    shadowClassName,
 }: IOSIconProps) {
     return (
         <div className="flex flex-col items-center">
@@ -26,6 +29,7 @@ export default function IOSIcon({
                 layoutId={layoutId}
                 size={80}
                 scale={scale}
+                shadowClassName={shadowClassName}
                 onClick={onClick}
             />
 

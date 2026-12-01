@@ -6,6 +6,7 @@ import { Mail } from "lucide-react"
 import { openMailto } from "@/lib/mailto"
 import IOSBackButton from "@/components/ios/ios-back-button"
 import IOSMailButton from "@/components/ios/ios-mail-button"
+import { IOS_APP_CHROME_TOP, IOS_APP_CONTENT_TOP } from "@/lib/ios-chrome"
 import type { AppWindow } from "@/types"
 
 export interface PortfolioAppProps {
@@ -55,9 +56,13 @@ export default function PortfolioAppShell({
 
   return (
     <div className={`flex flex-col bg-[#111114] text-white ${isMobile ? "min-h-full" : "h-full"}`}>
-      <div className={`min-h-0 flex-1 overflow-y-auto ${isMobile ? "px-6 pt-28 pb-10" : "p-8"}`}>
+      <div
+        className={`min-h-0 flex-1 overflow-y-auto ${
+          isMobile ? `px-6 ${IOS_APP_CONTENT_TOP} pb-10` : "p-8"
+        }`}
+      >
         {isMobile && (
-          <div className="fixed inset-x-6 top-14 z-50 flex items-center justify-between">
+          <div className={`fixed inset-x-6 ${IOS_APP_CHROME_TOP} z-50 flex items-center justify-between`}>
             {onBack ? <IOSBackButton onClick={onBack} /> : <span className="h-14 w-14" />}
             <IOSMailButton onClick={onMail} />
           </div>

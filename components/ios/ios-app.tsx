@@ -2,6 +2,7 @@
 
 import { ChevronLeft } from "lucide-react"
 import IOSStatusBar from "./ios-statusbar"
+import { IOS_STATUS_BAR_ENABLED } from "@/lib/ios-chrome"
 import { motion } from "framer-motion"
 
 interface IOSAppProps {
@@ -51,7 +52,8 @@ export default function IOSApp({
             {/* Status Bar */}
             <IOSStatusBar />
 
-            {showAppChrome && (
+            {/* Dynamic Island pill — kept, but gated on the top-bar switch */}
+            {IOS_STATUS_BAR_ENABLED && showAppChrome && (
                 <div
                     className="absolute top-3 left-1/2 -translate-x-1/2
                        w-32 h-9 rounded-full bg-black
@@ -61,7 +63,7 @@ export default function IOSApp({
             )}
 
             {/* Main Layout */}
-            <div className={`${showAppChrome ? "pt-14" : "pt-0"} h-full flex flex-col`}>
+            <div className={`${showAppChrome && IOS_STATUS_BAR_ENABLED ? "pt-14" : "pt-0"} h-full flex flex-col`}>
 
                 {/* Navigation Bar */}
                 {showAppChrome && (

@@ -12,6 +12,7 @@ import {
 } from "lucide-react"
 import IOSBackButton from "@/components/ios/ios-back-button"
 import IOSMailButton from "@/components/ios/ios-mail-button"
+import { IOS_APP_CHROME_TOP, IOS_APP_CONTENT_TOP } from "@/lib/ios-chrome"
 import type { AppWindow } from "@/types"
 
 interface PhotoshopProps {
@@ -40,12 +41,8 @@ const SERVICES = [
   "Channel Branding",
 ] as const
 
-const PROJECTS = [
-  { id: "ps-1", title: "Neon Portrait Retouch", category: "Retouching", media: "/ps1.gif" },
-  { id: "ps-2", title: "Cyberpunk Brand Identity", category: "Compositing", media: "/ps2.gif" },
-  { id: "ps-3", title: "Fashion Editorial", category: "Photography", media: "/ps3.gif" },
-  { id: "ps-4", title: "Social Campaign Series", category: "UI Mockups", media: "/ps4.gif" },
-] as const
+// Gallery is empty while the old Photoshop GIF pieces are retired.
+const PROJECTS: { id: string; title: string; category: string; media: string }[] = []
 
 const MUTED = "text-zinc-400"
 
@@ -165,11 +162,11 @@ export default function Photoshop({
         {/* Main canvas */}
         <div
           className={`min-h-0 flex-1 overflow-y-auto ${
-            isMobile ? "px-6 pt-28 pb-6" : "p-8"
+            isMobile ? `px-6 ${IOS_APP_CONTENT_TOP} pb-6` : "p-8"
           }`}
         >
           {isMobile && (
-            <div className="fixed inset-x-6 top-14 z-50 flex items-center justify-between">
+            <div className={`fixed inset-x-6 ${IOS_APP_CHROME_TOP} z-50 flex items-center justify-between`}>
               {onBack ? <IOSBackButton onClick={onBack} /> : <span className="w-14 h-14" />}
               <IOSMailButton onClick={onMail} />
             </div>

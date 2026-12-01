@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import ContactDialog from "@/components/contact-dialog"
 import Image from "next/image"
 import IOSStatusBar from "./ios-statusbar"
+import { IOS_STATUS_BAR_ENABLED } from "@/lib/ios-chrome"
 import IOSDock from "./ios-dock"
 import IOSIcon from "./ios-icon"
 import IOSApp from "./ios-app"
@@ -61,10 +62,13 @@ export default function IOSHome() {
     }
   }, [])
 
+  // Subtle drop shadow so the media app tiles sit off the wallpaper.
+  const APP_ICON_SHADOW = "shadow-[0_10px_22px_rgba(0,0,0,0.35)]"
+
   const apps = [
-    { id: "videos", name: "Videos", icon: "/videos-camera-icon.webp", scale: 0.94 },
+    { id: "videos", name: "Videos", icon: "/videos-camera-icon.webp", scale: 0.94, shadow: APP_ICON_SHADOW },
     // Both fur icons read slightly large at full size; 0.94 matches the dock icons.
-    { id: "designs", name: "Designs", icon: "/designs-icon.webp", scale: 0.94 },
+    { id: "designs", name: "Designs", icon: "/designs-icon.webp", scale: 0.94, shadow: APP_ICON_SHADOW },
     // spotify.png covers ~80% of its canvas; 1.07 makes its visible tile match the fur icons.
     { id: "spotify", name: "Spotify", icon: "/spotify.png", scale: 1.07 },
   ]
@@ -111,7 +115,7 @@ export default function IOSHome() {
 
    
 
-        <div className="px-8 pt-24">
+        <div className={`px-8 ${IOS_STATUS_BAR_ENABLED ? "pt-24" : "pt-12"}`}>
           <div className="-mt-4 mb-4">
             <IOSProfileWidget
               onOpenNotes={() => setActiveApp("notes")}
@@ -127,6 +131,7 @@ export default function IOSHome() {
                 icon={app.icon}
                 title={app.name}
                 scale={"scale" in app ? app.scale : undefined}
+                shadowClassName={"shadow" in app ? app.shadow : undefined}
                 onClick={() => setActiveApp(app.id)}
               />
             ))}

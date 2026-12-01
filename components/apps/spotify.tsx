@@ -20,6 +20,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react"
+import { IOS_APP_CHROME_TOP, IOS_APP_CONTENT_TOP } from "@/lib/ios-chrome"
 import { useMusic } from "@/components/music-provider"
 import IOSBackButton from "@/components/ios/ios-back-button"
 import IOSMailButton from "@/components/ios/ios-mail-button"
@@ -173,11 +174,11 @@ export default function Spotify({ isMobile = false, onBack, onMail }: SpotifyPro
         {/* ---------------------------------------------------------------- */}
         <main
           className={`relative flex min-h-0 flex-1 flex-col overflow-y-auto bg-gradient-to-b from-[#2a1b3d] via-[#121212] to-[#121212] ${
-            isMobile ? "px-5 pb-10 pt-28" : "p-6"
+            isMobile ? `px-5 pb-10 ${IOS_APP_CONTENT_TOP}` : "p-6"
           }`}
         >
           {isMobile && (
-            <div className="fixed inset-x-6 top-14 z-50 flex items-center justify-between">
+            <div className={`fixed inset-x-6 ${IOS_APP_CHROME_TOP} z-50 flex items-center justify-between`}>
               {onBack ? <IOSBackButton onClick={onBack} /> : <span className="h-14 w-14" />}
               <IOSMailButton onClick={onMail} />
             </div>

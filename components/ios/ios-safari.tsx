@@ -4,6 +4,7 @@ import { ExternalLink, Quote, Star } from "lucide-react"
 import IOSBackButton from "@/components/ios/ios-back-button"
 import IOSMailButton from "@/components/ios/ios-mail-button"
 import { TESTIMONIALS } from "@/lib/testimonials"
+import { IOS_APP_CHROME_TOP, IOS_APP_CONTENT_TOP } from "@/lib/ios-chrome"
 
 interface TestimonialsProps {
   onBack?: () => void
@@ -25,14 +26,14 @@ const initials = (name: string) =>
  */
 export default function IOSSafari({ onBack, onMail }: TestimonialsProps) {
   return (
-    <div className="min-h-full bg-[#111114] px-6 pb-10 pt-28 text-white">
+    <div className={`min-h-full bg-[#111114] px-6 pb-10 ${IOS_APP_CONTENT_TOP} text-white`}>
       {/* Top fade (same as Notes): cards scroll away under the buttons instead of colliding with them. */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-x-0 top-0 z-40 h-36 bg-gradient-to-b from-[#111114] via-[#111114]/90 to-transparent"
       />
 
-      <div className="fixed inset-x-6 top-14 z-50 flex items-center justify-between">
+      <div className={`fixed inset-x-6 ${IOS_APP_CHROME_TOP} z-50 flex items-center justify-between`}>
         {onBack ? <IOSBackButton onClick={onBack} /> : <span className="h-14 w-14" />}
         <IOSMailButton onClick={onMail} />
       </div>

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import { ChevronLeft } from "lucide-react"
 import IOSMailButton from "@/components/ios/ios-mail-button"
 import { NoteHeader, PaperTexture, noteBodyClass, withHighlights } from "@/components/notes/note-charm"
+import { IOS_APP_CHROME_TOP, IOS_STATUS_BAR_ENABLED } from "@/lib/ios-chrome"
 
 type Note = {
     id: string
@@ -91,7 +92,7 @@ export default function IOSNotes({
     return (
         <div className="relative h-full bg-black text-white overflow-hidden">
             <PaperTexture />
-            <div className="absolute top-14 left-5 z-50">
+            <div className={`absolute ${IOS_APP_CHROME_TOP} left-5 z-50`}>
 
                 <button
                     onClick={() => onBack?.()}
@@ -126,7 +127,7 @@ duration-200
 
             </div>
 
-            <div className="absolute top-14 right-5 z-50 flex items-center gap-3">
+            <div className={`absolute ${IOS_APP_CHROME_TOP} right-5 z-50 flex items-center gap-3`}>
 
                 <IOSMailButton onClick={onOpenMail} />
 
@@ -158,14 +159,14 @@ duration-200
                             damping: 42,
                             mass: 0.9,
                         }}
-                        className="
+                        className={`
     absolute
     inset-0
     overflow-y-auto
     px-6
-    pt-32
+    ${IOS_STATUS_BAR_ENABLED ? "pt-32" : "pt-24"}
     pb-24
-"
+`}
                     >
 
                         {/* Content */}

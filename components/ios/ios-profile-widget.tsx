@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import { buildMailtoUrl } from "@/lib/mailto";
 import {
   Instagram,
-  Github,
   Youtube,
   Mail,
 } from "lucide-react";
@@ -15,11 +14,6 @@ const SOCIALS = [
     icon: Instagram,
     href: "https://www.instagram.com/cactuxbeer/",
     label: "Instagram",
-  },
-  {
-    icon: Github,
-    href: "https://github.com/pingmihirornot",
-    label: "GitHub",
   },
   {
     icon: Youtube,
@@ -175,13 +169,14 @@ ${desktop
         <div
           className={`
     grid
-    grid-cols-4
+    grid-cols-3
     ${desktop ? "mt-3 gap-1.5" : "mt-4 gap-2"}
   `}
         >
           {SOCIALS.map(({ icon: Icon, href, label }) => {
             const socialClass = `
 flex
+w-full
 items-center
 justify-center
 rounded-[16px]
@@ -191,8 +186,8 @@ bg-black/[0.01]
 shadow-[inset_0_1px_0_rgba(255,255,255,.04)]
 
 ${desktop
-                  ? "h-12 w-[72px]"
-                  : "h-11 w-[60px]"
+                  ? "h-12"
+                  : "h-11"
                 }
 `
 

@@ -13,6 +13,7 @@ import {
 } from "lucide-react"
 import IOSBackButton from "@/components/ios/ios-back-button"
 import IOSMailButton from "@/components/ios/ios-mail-button"
+import { IOS_APP_CHROME_TOP, IOS_APP_CONTENT_TOP } from "@/lib/ios-chrome"
 import type { AppWindow } from "@/types"
 
 interface IllustratorProps {
@@ -166,11 +167,11 @@ export default function Illustrator({
         {/* Main canvas */}
         <div
           className={`min-h-0 flex-1 overflow-y-auto ${
-            isMobile ? "px-6 pt-28 pb-6" : "p-8"
+            isMobile ? `px-6 ${IOS_APP_CONTENT_TOP} pb-6` : "p-8"
           }`}
         >
           {isMobile && (
-            <div className="fixed inset-x-6 top-14 z-50 flex items-center justify-between">
+            <div className={`fixed inset-x-6 ${IOS_APP_CHROME_TOP} z-50 flex items-center justify-between`}>
               {onBack ? <IOSBackButton onClick={onBack} /> : <span className="w-14 h-14" />}
               <IOSMailButton onClick={onMail} />
             </div>

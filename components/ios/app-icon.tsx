@@ -9,6 +9,8 @@ interface AppIconProps {
     layoutId: string
     size: number
     scale?: number
+    /** Optional shadow utilities for the icon tile (e.g. a subtle drop shadow). */
+    shadowClassName?: string
     onClick?: () => void
 }
 
@@ -18,6 +20,7 @@ export default function AppIcon({
     layoutId,
     size,
     scale = 1,
+    shadowClassName,
     onClick,
 }: AppIconProps) {
     return (
@@ -34,7 +37,7 @@ export default function AppIcon({
             className="flex items-center justify-center"
         >
             <div
-                className="relative overflow-hidden rounded-[22px]"
+                className={`relative overflow-hidden rounded-[22px] ${shadowClassName ?? ""}`}
                 style={{
                     width: size,
                     height: size,

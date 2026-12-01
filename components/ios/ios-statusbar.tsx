@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
+import { IOS_STATUS_BAR_ENABLED } from "@/lib/ios-chrome";
 
 export default function IOSStatusBar() {
   const [time, setTime] = useState("");
@@ -36,6 +37,10 @@ export default function IOSStatusBar() {
 
     return () => clearInterval(interval);
   }, []);
+
+  // Top bar switched off for now (see IOS_STATUS_BAR_ENABLED above).
+  if (!IOS_STATUS_BAR_ENABLED) return null;
+
   return (
     <>
       {/* Status Bar */}
